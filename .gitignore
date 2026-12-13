@@ -1,0 +1,23 @@
+# Virtual environment
+venv/
+.venv/
+
+# Secret file
+.env
+
+# Local database
+db.sqlite3
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Uploaded images
+media/
+
+# collectstatic output
+staticfiles/
+
+# Editor
+.vscode/
+.idea/
