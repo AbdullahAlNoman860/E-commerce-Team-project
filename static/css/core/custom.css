@@ -1,0 +1,58 @@
+/* Container Layout (~1170px max-width with 16px side padding) */
+.site-container {
+    max-width: 1170px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+/* Sticky Header Shadow on Scroll */
+#site-header.is-scrolled {
+    box-shadow: 0 4px 20px rgba(17, 17, 17, 0.06);
+}
+
+/* Hero Slider Peek/Clip Effect & Pagination Bars */
+.hero-track {
+    will-change: transform;
+}
+
+.hero-dot {
+    width: 28px;
+    height: 3px;
+    background-color: #CCCCCC;
+    transition: background-color 0.25s ease, width 0.25s ease;
+    cursor: pointer;
+    border: none;
+    padding: 0;
+}
+
+.hero-dot.active {
+    background-color: #66775F;
+}
+
+/* Product Card Hover Zoom & Slide-up Action */
+.product-card:hover .product-card-img {
+    transform: scale(1.06);
+}
+
+.product-card-action {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.product-card:hover .product-card-action,
+.product-card:focus-within .product-card-action {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Category Tile Subtle Border Transition */
+.category-tile {
+    transition: box-shadow 0.25s ease;
+}
+
+.category-tile:hover {
+    box-shadow: 0 10px 25px rgba(17, 17, 17, 0.05);
+}
