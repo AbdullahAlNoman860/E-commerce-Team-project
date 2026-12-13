@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DECOR — Modern Furniture & Home Decor{% endblock %}</title>
+
+    <!-- Google Fonts: Jost (Headings) & Inter (Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Jost:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN & Config -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        olive: {
+                            DEFAULT: '#66775F',
+                            dark: '#55654F',
+                        },
+                        surface: {
+                            hero: '#EFEFEF',
+                            card: '#F7F7F7',
+                            footer: '#F9F9F9',
+                        },
+                        ink: {
+                            DEFAULT: '#111111',
+                            muted: '#6B6B6B',
+                        },
+                        line: '#E5E5E5',
+                    },
+                    fontFamily: {
+                        heading: ['Jost', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/core/custom.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="font-sans text-ink bg-white antialiased flex flex-col min-h-screen">
+
+    <!-- Global Header -->
+    {% include 'base/header.html' %}
+
+    <!-- Django Flash Messages -->
+    {% if messages %}
+    <div class="site-container pt-4">
+        {% for message in messages %}
+        <div class="mb-2 px-4 py-3 text-sm border border-line bg-surface-card text-ink flex items-center justify-between" role="alert">
+            <span>{{ message }}</span>
+            <button type="button" onclick="this.parentElement.remove()" class="text-ink-muted hover:text-ink ml-4">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Page Content -->
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Global Footer -->
+    {% include 'base/footer.html' %}
+
+    <!-- Main JavaScript -->
+    <script src="{% static 'js/core/main.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
