@@ -1,0 +1,11 @@
+<div class="flex items-center justify-between gap-4 mb-4">
+    <h2 class="text-[17px] sm:text-[20px] font-bold text-[#222222] tracking-tight">
+        {{ title }}
+    </h2>
+    {% if view_all_url %}
+    <a href="{{ view_all_url }}" class="text-[11px] sm:text-[12px] font-semibold text-brand hover:underline uppercase tracking-wide inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+        <span>{{ view_all_label|default:"VIEW ALL ITEMS" }}</span>
+        <i class="fa-solid fa-arrow-right text-[10px]"></i>
+    </a>
+    {% endif %}
+</div>

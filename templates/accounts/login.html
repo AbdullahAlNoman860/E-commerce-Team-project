@@ -1,0 +1,122 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Sign In — {{ site.name|default:"GORIBER BAZAR" }}{% endblock %}
+
+{% block body_class %}bg-pagebg{% endblock %}
+
+{% block content %}
+<section class="py-10 sm:py-14 px-4">
+    <div class="max-w-[760px] mx-auto bg-white border border-cardborder rounded-xl shadow-sm p-6 sm:p-10">
+
+        <!-- Header -->
+        <div class="flex items-center justify-center gap-3.5 mb-8">
+            <div class="w-11 h-11 rounded-lg bg-brand text-white flex items-center justify-center shadow-xs">
+                <i class="fa-solid fa-user-lock text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-[20px] font-bold text-[#222222] leading-tight">Signin</h1>
+                <p class="text-[12px] text-gray-500">Access your account securely</p>
+            </div>
+        </div>
+
+        <!-- Two Login Options with OR Divider -->
+        <div class="grid grid-cols-1 md:grid-cols-11 gap-6 items-stretch">
+
+            <!-- Left: Login With Mobile Number (OTP) -->
+            <form method="POST" action="{% url 'login' %}" class="md:col-span-5 bg-[#F9FAFB] border border-gray-100 rounded-lg p-5 flex flex-col justify-between">
+                {% csrf_token %}
+                <input type="hidden" name="auth_mode" value="otp">
+                <div>
+                    <h2 class="text-[14px] font-semibold text-gray-800 mb-4">Login With Mobile Number</h2>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-brand text-sm">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                        </span>
+                        <input
+                            type="tel"
+                            name="phone"
+                            placeholder="01***********"
+                            required
+                            class="w-full pl-9 pr-3 py-2.5 text-[13px] bg-white border border-cardborder rounded-md focus:outline-none focus:border-brand"
+                        >
+                    </div>
+                </div>
+                <button type="submit" class="mt-4 w-full py-2.5 bg-brand hover:bg-brandHover text-white font-semibold text-[13px] rounded-md transition cursor-pointer">
+                    Send OTP
+                </button>
+            </form>
+
+            <!-- Center OR Divider -->
+            <div class="md:col-span-1 flex items-center justify-center">
+                <span class="w-8 h-8 rounded-full border border-gray-200 bg-white text-[11px] font-semibold text-gray-500 flex items-center justify-center">
+                    OR
+                </span>
+            </div>
+
+            <!-- Right: Login With Credentials -->
+            <form method="POST" action="{% url 'login' %}" class="md:col-span-5 bg-[#F9FAFB] border border-gray-100 rounded-lg p-5 space-y-3">
+                {% csrf_token %}
+                <input type="hidden" name="auth_mode" value="password">
+                <h2 class="text-[14px] font-semibold text-gray-800 mb-3">Login With Credentials</h2>
+
+                <div class="relative">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-brand text-xs">
+                        <i class="fa-regular fa-user"></i>
+                    </span>
+                    <input
+                        type="text"
+                        name="username"
+                        placeholder="Email or phone number"
+                        required
+                        class="w-full pl-9 pr-3 py-2.5 text-[13px] bg-white border border-cardborder rounded-md focus:outline-none focus:border-brand"
+                    >
+                </div>
+
+                <div class="relative">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-brand text-xs">
+                        <i class="fa-solid fa-lock"></i>
+                    </span>
+                    <input
+                        type="password"
+                        id="login-password"
+                        name="password"
+                        placeholder="Password"
+                        required
+                        class="w-full pl-9 pr-9 py-2.5 text-[13px] bg-white border border-cardborder rounded-md focus:outline-none focus:border-brand"
+                    >
+                    <button type="button" id="toggle-password-vis" aria-label="Show password" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                        <i class="fa-regular fa-eye text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between text-[12px]">
+                    <label class="inline-flex items-center gap-1.5 text-gray-600 cursor-pointer">
+                        <input type="checkbox" name="remember_me" class="rounded border-gray-300 accent-brand">
+                        <span>Remember me</span>
+                    </label>
+                    <a href="#" class="text-brand hover:underline">Forgotten password?</a>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 bg-brand hover:bg-brandHover text-white font-semibold text-[13px] rounded-md transition cursor-pointer">
+                    Login
+                </button>
+            </form>
+
+        </div>
+
+        <!-- Social Signin & Register Link -->
+        <div class="mt-8 pt-5 border-t border-gray-100 text-center space-y-4">
+            <p class="text-[12px] text-gray-500">or signin with</p>
+            <a href="#" aria-label="Sign in with Google" class="w-10 h-10 rounded-full border border-gray-200 bg-white shadow-2xs inline-flex items-center justify-center hover:shadow transition">
+                <i class="fa-brands fa-google text-[#DB4437]"></i>
+            </a>
+            <p class="text-[12px] text-gray-600">
+                Don't have any account?
+                <a href="{% url 'register' %}" class="text-brand font-semibold hover:underline">Register account</a>
+            </p>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

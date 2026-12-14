@@ -1,0 +1,64 @@
+/* Minimal rules that Tailwind CDN utilities cannot express cleanly */
+
+/* Swiper pagination active bullet matches brand orange */
+.swiper-pagination-bullet {
+    width: 7px;
+    height: 7px;
+    background: #D1D5DB;
+    opacity: 1;
+    transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.swiper-pagination-bullet-active {
+    background: #F58220;
+    width: 18px;
+    border-radius: 9999px;
+}
+
+/* Dual range price slider thumb styling */
+.dual-range-input {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 20px;
+    background: transparent;
+    pointer-events: none;
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+}
+
+.dual-range-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    background: #F58220;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.dual-range-input::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    background: #F58220;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+/* Hide number input spinners on quantity stepper */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+}

@@ -1,0 +1,58 @@
+
+<article class="bg-white border border-cardborder rounded-[5px] p-3 flex flex-col justify-between relative hover:shadow-md transition-shadow duration-200 group">
+    <!-- Top Save & Combo Badges -->
+    <div class="flex items-center justify-between gap-2 mb-2">
+        {% if combo.save_percent %}
+        <span class="bg-savegreen text-white text-[10px] font-bold px-2 py-0.5 rounded-[3px] leading-tight">
+            Save {{ combo.save_percent }}%
+        </span>
+        {% else %}
+        <span></span>
+        {% endif %}
+        <span class="bg-brand text-white text-[10px] font-bold px-2 py-0.5 rounded-[3px] leading-tight">
+            {{ combo.badge_text|default:"Combo Offer" }}
+        </span>
+    </div>
+
+    <!-- Image -->
+    <a href="{{ combo.get_absolute_url|default:'#' }}" class="h-[155px] w-full flex items-center justify-center mb-2.5 overflow-hidden">
+        {% if combo.image %}
+            <img src="{{ combo.image.url }}" alt="{{ combo.name }}" loading="lazy"
+                 class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300">
+        {% elif combo.image_url %}
+            <img src="{{ combo.image_url }}" alt="{{ combo.name }}" loading="lazy"
+                 class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300">
+        {% else %}
+            <div class="w-full h-full bg-orange-50/40 flex items-center justify-center text-brand/40 rounded">
+                <i class="fa-solid fa-gift text-3xl"></i>
+            </div>
+        {% endif %}
+    </a>
+
+    <!-- Title, Price & View Details CTA -->
+    <div>
+        <h3 class="text-[13px] font-semibold text-[#222222] leading-snug line-clamp-2 min-h-[36px] mb-1.5">
+            <a href="{{ combo.get_absolute_url|default:'#' }}" class="hover:text-brand transition">
+                {{ combo.name }}
+            </a>
+        </h3>
+
+        <div class="flex items-baseline gap-2 mb-2.5">
+            <span class="text-brand font-bold text-[14px]">
+                {{ site.currency|default:"৳" }}{{ combo.price|floatformat:2 }}
+            </span>
+            {% if combo.old_price %}
+            <span class="text-gray-400 line-through text-[12px]">
+                {{ site.currency|default:"৳" }}{{ combo.old_price|floatformat:2 }}
+            </span>
+            {% endif %}
+        </div>
+
+        <a
+            href="{{ combo.get_absolute_url|default:'#' }}"
+            class="block w-full py-1.5 px-3 bg-brand hover:bg-brandHover text-white rounded-[4px] text-[12px] font-semibold text-center transition"
+        >
+            View Details
+        </a>
+    </div>
+</article>
