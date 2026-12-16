@@ -1,6 +1,9 @@
 import os
 import tempfile
 import requests
+import json
+from decimal import Decimal, InvalidOperation
+
 
 from django.conf import settings
 from shurjopay_plugin import (
@@ -107,3 +110,117 @@ def create_payment(
 
     except Exception as error:
         return {"success": False, "message": type(error).__name__}
+
+
+
+
+def verify_payment(transaction_id, expected_amount):
+
+    if settings.SHURJOPAY_BASE_URL.rstrip("/") != "https://sandbox.shurjopayment.com/api":
+        return {
+            "success": False,
+            "message": "Sandbox only"
+        }
+
+    auth = get_auth_token()
+
+    if not auth["success"]:
+        return auth
+
+    url = settings.SHURJOPAY_BASE_URL + "/verification"
+
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {auth['token']}"
+    }
+
+    payload = {
+        "order_id": transaction_id
+    }
+
+    try:
+        response = requests.post(
+            url,
+            headers=headers,
+            data=json.dumps(payload),
+            timeout=15
+        )
+
+        response.raise_for_status()
+
+        result = response.json()
+
+        if not isinstance(result, list) or not result:
+            return {
+                "success": False,
+                "message": "Payment not found"
+            }
+
+        data = result[0]
+
+        code = str(data.get("sp_code"))
+
+        if data.get("order_id") != transaction_id:
+            return {
+                "success": False,
+                "message": "Transaction ID mismatch"
+            }
+
+        amount = Decimal(str(data.get("amount")))
+        expected = Decimal(str(expected_amount))
+
+        if (
+            not amount.is_finite()
+            or not expected.is_finite()
+            or expected <= 0
+            or amount != expected
+        ):
+            return {
+                "success": False,
+                "message": "Amount mismatch"
+            }
+
+        if data.get("currency") != "BDT":
+            return {
+                "success": False,
+                "message": "Currency mismatch"
+            }
+
+        if code == "1000":
+            status = "paid"
+
+        elif code == "1001":
+            status = "failed"
+
+        elif code == "1002":
+            status = "cancelled"
+
+        elif code == "1068":
+            status = "pending"
+
+        else:
+            return {
+                "success": False,
+                "status": "unverified",
+                "message": "Unknown payment status"
+            }
+
+        return {
+            "success": True,
+            "status": status,
+            "transaction_id": transaction_id,
+            "amount": str(amount),
+            "sp_code": code
+        }
+
+    except (
+        requests.exceptions.RequestException,
+        ValueError,
+        InvalidOperation,
+        AttributeError,
+        TypeError
+    ):
+        return {
+            "success": False,
+            "message": "Unable to verify payment"
+        }
