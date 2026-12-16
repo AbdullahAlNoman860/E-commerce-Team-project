@@ -1,0 +1,19 @@
+<!-- Reusable Swiper Product Carousel Section -->
+{% if products %}
+<section class="py-6">
+    <div class="max-w-[1240px] mx-auto px-4">
+        {% include 'partials/section_header.html' with title=title view_all_url=view_all_url view_all_label=view_all_label %}
+
+        <div class="swiper product-carousel relative pb-8">
+            <div class="swiper-wrapper">
+                {% for product in products %}
+                <div class="swiper-slide h-auto">
+                    {% include 'partials/product_card.html' with product=product %}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="swiper-pagination !bottom-0"></div>
+        </div>
+    </div>
+</section>
+{% endif %}

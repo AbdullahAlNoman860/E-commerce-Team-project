@@ -1,590 +1,331 @@
 {% extends 'base/base.html' %}
+{% load static %}
 
-{% comment %}
-================================================================================
-DEMO IMAGE URL REFERENCE (Replace with {{ p.image.url }} once media is wired)
-- Hero Slides:
-  1. https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=2000
-  2. https://images.unsplash.com/photo-1600585152220-90363fe7e115?ixlib=rb-1.2.1&q=85&fm
-  3. https://picsum.photos/seed/decor-chair-03/650/650
-  4. https://picsum.photos/seed/decor-lamp-04/650/650
-- Category Mosaic:
-  - Furniture:   https://images.unsplash.com/photo-1600585152220-90363fe7e115?ixlib=rb-1.2.1&q=85&fm
-  - Accessories: https://picsum.photos/seed/decor-clock-22/500/500
-  - Lighting:    https://picsum.photos/seed/decor-lamp-23/500/500
-  - Decor:       https://picsum.photos/seed/decor-sculpture-24/500/500
-  - Vases:       https://picsum.photos/seed/decor-vase-25/500/700
-- Products (New Arrivals & Featured):
-  - Seed IDs decor-prod-31..38
-- Promo Banner BG:   https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=2000
-- Testimonial BG:    https://images.unsplash.com/photo-1600585152220-90363fe7e115?ixlib=rb-1.2.1&q=85&fm
-- Testimonial Item:  https://picsum.photos/seed/decor-stool-43/400/400
-- Avatar:            https://picsum.photos/seed/decor-avatar-44/100/100
-- Latest News:       Seed IDs decor-news-51, decor-news-52, decor-news-53
-================================================================================
-{% endcomment %}
+{% block title %}{{ site.name|default:"GORIBER BAZAR" }} — {{ site.tagline_short|default:"Safe & Reliable Food" }}{% endblock %}
+
+{% block body_class %}bg-homebg{% endblock %}
 
 {% block content %}
-{% with currency="$" %}
-
-<!-- 1. HERO SLIDER -->
-<section class="bg-surface-hero overflow-hidden relative py-12 md:py-20" id="hero-slider">
-    <div class="site-container">
-        <div class="hero-track flex transition-transform duration-500 ease-out" id="hero-track">
-            {% for p in hero_products %}
-            <div class="hero-slide w-full shrink-0 pr-6 md:pr-12">
-                <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-8">
-                    <!-- Slide Copy -->
-                    <div class="md:col-span-5">
-                        <span class="block text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted mb-3">Fresh Arrival</span>
-                        <h1 class="font-heading font-bold text-4xl md:text-5xl text-ink leading-tight mb-4">{{ p.name }}</h1>
-                        <p class="text-xs md:text-sm text-ink-muted leading-relaxed mb-8 max-w-md">
-                            {{ p.short_description|default:"Tincidunt eget nullam non nisi est sit amet. Mus mauris vitae ultricies leo integer malesuada nunc vel risus." }}
-                        </p>
-                        <div class="flex items-center gap-3.5">
-                            <a href="/product/{{ p.slug }}/" class="bg-olive hover:bg-olive-dark text-white text-[11px] font-semibold uppercase tracking-[0.15em] px-7 py-3.5 transition-colors">
-                                Buy Now
-                            </a>
-                            <a href="/product/{{ p.slug }}/" class="bg-white hover:bg-ink hover:text-white text-ink text-[11px] font-semibold uppercase tracking-[0.15em] px-7 py-3.5 transition-colors">
-                                Details
+<!-- 1. Hero Section: 65% Slider + 35% Side Banner -->
+<section class="pt-4 pb-6">
+    <div class="max-w-[1240px] mx-auto px-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <!-- Left Hero Slider (~65%) -->
+            <div class="lg:col-span-8">
+                <div class="swiper hero-swiper rounded-lg overflow-hidden shadow-xs border border-cardborder h-[210px] sm:h-[300px] lg:h-[330px]">
+                    <div class="swiper-wrapper">
+                        {% for slide in hero_slides %}
+                        <div class="swiper-slide">
+                            <a href="{{ slide.url|default:'#' }}" class="block w-full h-full relative">
+                                <img src="{{ slide.image_url }}" alt="{{ slide.title|default:'Featured Offer' }}" class="w-full h-full object-cover">
                             </a>
                         </div>
-                    </div>
-                    <!-- Slide Product Image + Price Tag -->
-                    <div class="md:col-span-7 relative flex items-center justify-center">
-                        <div class="relative w-full max-w-[460px] aspect-square flex items-center justify-center">
-                            <span class="absolute top-4 right-4 z-10 bg-white text-ink font-heading font-bold text-sm px-4 py-2 shadow-2xs">
-                                {{ currency }} {{ p.price }}
-                            </span>
-                            <img src="{% if p.image %}{{ p.image.url }}{% else %}https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=2000{% endif %}"
-                                 alt="{{ p.name }}"
-                                 {% if not forloop.first %}loading="lazy"{% endif %}
-                                 class="max-h-full max-w-full object-contain">
+                        {% empty %}
+                        <div class="swiper-slide bg-gradient-to-r from-[#F97316] to-[#EA580C] flex items-center justify-center text-white p-8">
+                            <div class="text-center">
+                                <h1 class="text-2xl sm:text-3xl font-extrabold">{{ site.name|default:"GORIBER BAZAR" }}</h1>
+                                <p class="mt-2 text-sm text-white/90">100% Pure &amp; Natural Food Products</p>
+                            </div>
                         </div>
-                    </div>
-                </div>
-            </div>
-            {% empty %}
-            <!-- Static Fallback Slide 1 -->
-            <div class="hero-slide w-full shrink-0 pr-6 md:pr-12">
-                <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-8">
-                    <div class="md:col-span-5">
-                        <span class="block text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted mb-3">Fresh Arrival</span>
-                        <h1 class="font-heading font-bold text-4xl md:text-5xl text-ink leading-tight mb-4">Proto Chair Out</h1>
-                        <p class="text-xs md:text-sm text-ink-muted leading-relaxed mb-8 max-w-md">
-                            Tincidunt eget nullam non nisi est sit amet. Mus mauris vitae ultricies leo integer malesuada nunc vel risus.
-                        </p>
-                        <div class="flex items-center gap-3.5">
-                            <a href="/shop/" class="bg-olive hover:bg-olive-dark text-white text-[11px] font-semibold uppercase tracking-[0.15em] px-7 py-3.5 transition-colors">Buy Now</a>
-                            <a href="/shop/" class="bg-white hover:bg-ink hover:text-white text-ink text-[11px] font-semibold uppercase tracking-[0.15em] px-7 py-3.5 transition-colors">Details</a>
-                        </div>
-                    </div>
-                    <div class="md:col-span-7 relative flex items-center justify-center">
-                        <div class="relative w-full max-w-[460px] aspect-square flex items-center justify-center">
-                            <span class="absolute top-4 right-4 z-10 bg-white text-ink font-heading font-bold text-sm px-4 py-2 shadow-2xs">{{ currency }} 79</span>
-                            <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=2000" alt="Proto Chair Out" class="max-h-full max-w-full object-contain">
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Static Fallback Slide 2 -->
-            <div class="hero-slide w-full shrink-0 pr-6 md:pr-12">
-                <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-8">
-                    <div class="md:col-span-5">
-                        <span class="block text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted mb-3">Fresh Arrival</span>
-                        <h2 class="font-heading font-bold text-4xl md:text-5xl text-ink leading-tight mb-4">Nest Couch</h2>
-                        <p class="text-xs md:text-sm text-ink-muted leading-relaxed mb-8 max-w-md">
-                            Sculpted upholstery paired with solid oak framing for effortless comfort in contemporary living rooms.
-                        </p>
-                        <div class="flex items-center gap-3.5">
-                            <a href="/shop/" class="bg-olive hover:bg-olive-dark text-white text-[11px] font-semibold uppercase tracking-[0.15em] px-7 py-3.5 transition-colors">Buy Now</a>
-                            <a href="/shop/" class="bg-white hover:bg-ink hover:text-white text-ink text-[11px] font-semibold uppercase tracking-[0.15em] px-7 py-3.5 transition-colors">Details</a>
-                        </div>
-                    </div>
-                    <div class="md:col-span-7 relative flex items-center justify-center">
-                        <div class="relative w-full max-w-[460px] aspect-square flex items-center justify-center">
-                            <span class="absolute top-4 right-4 z-10 bg-white text-ink font-heading font-bold text-sm px-4 py-2 shadow-2xs">{{ currency }} 249</span>
-                            <img src="https://images.unsplash.com/photo-1600585152220-90363fe7e115?ixlib=rb-1.2.1&q=85&fm" alt="Nest Couch" loading="lazy" class="max-h-full max-w-full object-contain">
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Static Fallback Slide 3 -->
-            <div class="hero-slide w-full shrink-0 pr-6 md:pr-12">
-                <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-8">
-                    <div class="md:col-span-5">
-                        <span class="block text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted mb-3">Fresh Arrival</span>
-                        <h2 class="font-heading font-bold text-4xl md:text-5xl text-ink leading-tight mb-4">Vesper Lounge</h2>
-                        <p class="text-xs md:text-sm text-ink-muted leading-relaxed mb-8 max-w-md">
-                            Curved silhouette crafted in matte woven linen to anchor reading corners and studio spaces.
-                        </p>
-                        <div class="flex items-center gap-3.5">
-                            <a href="/shop/" class="bg-olive hover:bg-olive-dark text-white text-[11px] font-semibold uppercase tracking-[0.15em] px-7 py-3.5 transition-colors">Buy Now</a>
-                            <a href="/shop/" class="bg-white hover:bg-ink hover:text-white text-ink text-[11px] font-semibold uppercase tracking-[0.15em] px-7 py-3.5 transition-colors">Details</a>
-                        </div>
-                    </div>
-                    <div class="md:col-span-7 relative flex items-center justify-center">
-                        <div class="relative w-full max-w-[460px] aspect-square flex items-center justify-center">
-                            <span class="absolute top-4 right-4 z-10 bg-white text-ink font-heading font-bold text-sm px-4 py-2 shadow-2xs">{{ currency }} 145</span>
-                            <img src="https://picsum.photos/seed/decor-chair-03/650/650" alt="Vesper Lounge" loading="lazy" class="max-h-full max-w-full object-contain">
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Static Fallback Slide 4 -->
-            <div class="hero-slide w-full shrink-0 pr-6 md:pr-12">
-                <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-8">
-                    <div class="md:col-span-5">
-                        <span class="block text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted mb-3">Fresh Arrival</span>
-                        <h2 class="font-heading font-bold text-4xl md:text-5xl text-ink leading-tight mb-4">Monolith Lamp</h2>
-                        <p class="text-xs md:text-sm text-ink-muted leading-relaxed mb-8 max-w-md">
-                            Textured stone base topped with a crisp linen shade for warm, diffused evening ambiance.
-                        </p>
-                        <div class="flex items-center gap-3.5">
-                            <a href="/shop/" class="bg-olive hover:bg-olive-dark text-white text-[11px] font-semibold uppercase tracking-[0.15em] px-7 py-3.5 transition-colors">Buy Now</a>
-                            <a href="/shop/" class="bg-white hover:bg-ink hover:text-white text-ink text-[11px] font-semibold uppercase tracking-[0.15em] px-7 py-3.5 transition-colors">Details</a>
-                        </div>
-                    </div>
-                    <div class="md:col-span-7 relative flex items-center justify-center">
-                        <div class="relative w-full max-w-[460px] aspect-square flex items-center justify-center">
-                            <span class="absolute top-4 right-4 z-10 bg-white text-ink font-heading font-bold text-sm px-4 py-2 shadow-2xs">{{ currency }} 89</span>
-                            <img src="https://picsum.photos/seed/decor-lamp-04/650/650" alt="Monolith Lamp" loading="lazy" class="max-h-full max-w-full object-contain">
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-
-        <!-- Horizontal Bar Pagination -->
-        <div class="flex items-center justify-center gap-2.5 mt-10" id="hero-dots" aria-label="Slider Pagination"></div>
-    </div>
-</section>
-
-<!-- 2. FEATURES BAND -->
-<section class="bg-olive text-white py-11">
-    <div class="site-container grid grid-cols-1 md:grid-cols-3 gap-8">
-        <!-- Feature 1 -->
-        <div class="flex items-start gap-4">
-            <div class="w-10 h-10 rounded-full border border-white/40 flex items-center justify-center shrink-0 mt-0.5">
-                <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
-                </svg>
-            </div>
-            <div>
-                <h3 class="font-heading font-bold text-sm tracking-wide mb-1">High Quality</h3>
-                <p class="text-xs text-white/75 leading-relaxed">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</p>
-            </div>
-        </div>
-
-        <!-- Feature 2 -->
-        <div class="flex items-start gap-4">
-            <div class="w-10 h-10 rounded-full border border-white/40 flex items-center justify-center shrink-0 mt-0.5">
-                <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="1" y="3" width="15" height="13"></rect>
-                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
-                    <circle cx="5.5" cy="18.5" r="2.5"></circle>
-                    <circle cx="18.5" cy="18.5" r="2.5"></circle>
-                </svg>
-            </div>
-            <div>
-                <h3 class="font-heading font-bold text-sm tracking-wide mb-1">Fast Delivery</h3>
-                <p class="text-xs text-white/75 leading-relaxed">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</p>
-            </div>
-        </div>
-
-        <!-- Feature 3 -->
-        <div class="flex items-start gap-4">
-            <div class="w-10 h-10 rounded-full border border-white/40 flex items-center justify-center shrink-0 mt-0.5">
-                <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                    <polyline points="9 12 11 14 15 10"></polyline>
-                </svg>
-            </div>
-            <div>
-                <h3 class="font-heading font-bold text-sm tracking-wide mb-1">Best Warranty</h3>
-                <p class="text-xs text-white/75 leading-relaxed">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- 3. CATEGORY MOSAIC -->
-<section class="py-16 md:py-24">
-    <div class="site-container">
-        <div class="category-mosaic grid grid-cols-1 md:grid-cols-3 gap-6">
-            {% if categories|length >= 5 %}
-                {% for c in categories|slice:":5" %}
-                <a href="/shop/?category={{ c.slug }}" class="category-tile group relative bg-surface-card overflow-hidden flex items-center justify-center p-8 {% if forloop.counter == 1 %}md:col-span-2 md:row-span-2 min-h-[340px] md:min-h-[460px]{% elif forloop.counter == 5 %}md:row-span-2 min-h-[260px] md:min-h-[460px]{% else %}min-h-[220px]{% endif %}">
-                    <img src="{% if c.image %}{{ c.image.url }}{% else %}https://picsum.photos/seed/decor-cat-{{ forloop.counter }}/600/600{% endif %}"
-                         alt="{{ c.name }}"
-                         loading="lazy"
-                         class="max-h-64 md:max-h-80 object-contain transition-transform duration-300 group-hover:scale-105">
-                    <div class="absolute bottom-0 left-0 bg-white px-6 py-4 min-w-[150px]">
-                        <span class="block font-heading font-bold text-xs uppercase tracking-wider text-ink group-hover:text-olive transition-colors">{{ c.name }}</span>
-                        <span class="block text-[11px] text-ink-muted mt-0.5">{{ c.product_set.count }}</span>
-                    </div>
-                </a>
-                {% endfor %}
-            {% else %}
-                <!-- Tile 1: Large Furniture Card (Top-Left, 2 cols x 2 rows) -->
-                <a href="/shop/?category=furniture" class="category-tile group relative bg-surface-card md:col-span-2 md:row-span-2 min-h-[340px] md:min-h-[460px] overflow-hidden flex items-center justify-center p-10">
-                    <img src="https://images.unsplash.com/photo-1600585152220-90363fe7e115?ixlib=rb-1.2.1&q=85&fm" alt="Furniture" loading="lazy" class="max-h-80 object-contain transition-transform duration-300 group-hover:scale-105">
-                    <div class="absolute bottom-0 left-0 bg-white px-6 py-4 min-w-[160px]">
-                        <span class="block font-heading font-bold text-xs uppercase tracking-wider text-ink group-hover:text-olive transition-colors">Furniture</span>
-                        <span class="block text-[11px] text-ink-muted mt-0.5">58</span>
-                    </div>
-                </a>
-
-                <!-- Tile 2: Accessories (Top-Right) -->
-                <a href="/shop/?category=accessories" class="category-tile group relative bg-surface-card min-h-[220px] overflow-hidden flex items-center justify-center p-8">
-                    <img src="https://picsum.photos/seed/decor-clock-22/500/500" alt="Accessories" loading="lazy" class="max-h-44 object-contain transition-transform duration-300 group-hover:scale-105">
-                    <div class="absolute bottom-0 left-0 bg-white px-6 py-4 min-w-[160px]">
-                        <span class="block font-heading font-bold text-xs uppercase tracking-wider text-ink group-hover:text-olive transition-colors">Accessories</span>
-                        <span class="block text-[11px] text-ink-muted mt-0.5">40</span>
-                    </div>
-                </a>
-
-                <!-- Tile 3: Lighting (Bottom-Left) -->
-                <a href="/shop/?category=lighting" class="category-tile group relative bg-surface-card min-h-[240px] overflow-hidden flex items-center justify-center p-8">
-                    <img src="https://picsum.photos/seed/decor-lamp-23/500/500" alt="Lighting" loading="lazy" class="max-h-48 object-contain transition-transform duration-300 group-hover:scale-105">
-                    <div class="absolute bottom-0 left-0 bg-white px-6 py-4 min-w-[150px]">
-                        <span class="block font-heading font-bold text-xs uppercase tracking-wider text-ink group-hover:text-olive transition-colors">Lighting</span>
-                        <span class="block text-[11px] text-ink-muted mt-0.5">24</span>
-                    </div>
-                </a>
-
-                <!-- Tile 4: Decor (Bottom-Center) -->
-                <a href="/shop/?category=decor" class="category-tile group relative bg-surface-card min-h-[240px] overflow-hidden flex items-center justify-center p-8">
-                    <img src="https://picsum.photos/seed/decor-sculpture-24/500/500" alt="Decor" loading="lazy" class="max-h-48 object-contain transition-transform duration-300 group-hover:scale-105">
-                    <div class="absolute bottom-0 left-0 bg-white px-6 py-4 min-w-[150px]">
-                        <span class="block font-heading font-bold text-xs uppercase tracking-wider text-ink group-hover:text-olive transition-colors">Decor</span>
-                        <span class="block text-[11px] text-ink-muted mt-0.5">12</span>
-                    </div>
-                </a>
-
-                <!-- Tile 5: Vases (Bottom-Right Tall) -->
-                <a href="/shop/?category=vases" class="category-tile group relative bg-surface-card md:row-span-2 md:-mt-[244px] min-h-[320px] md:min-h-[484px] overflow-hidden flex items-center justify-center p-8">
-                    <img src="https://picsum.photos/seed/decor-vase-25/500/700" alt="Vases" loading="lazy" class="max-h-80 object-contain transition-transform duration-300 group-hover:scale-105">
-                    <div class="absolute bottom-0 left-0 bg-white px-6 py-4 min-w-[150px]">
-                        <span class="block font-heading font-bold text-xs uppercase tracking-wider text-ink group-hover:text-olive transition-colors">Vases</span>
-                        <span class="block text-[11px] text-ink-muted mt-0.5">36</span>
-                    </div>
-                </a>
-            {% endif %}
-        </div>
-    </div>
-</section>
-
-<!-- 4. NEW ARRIVALS -->
-<section class="pb-20">
-    <div class="site-container">
-        <div class="flex items-center justify-between mb-9">
-            <h2 class="font-heading font-bold text-2xl md:text-[30px] text-ink">New Arrivals</h2>
-            <a href="/shop/" class="border border-ink bg-white hover:bg-ink hover:text-white text-ink text-[11px] font-semibold uppercase tracking-[0.15em] px-6 py-2.5 transition-colors">
-                View All
-            </a>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7">
-            {% for p in new_arrivals %}
-                {% include 'includes/product_card.html' with product=p %}
-            {% empty %}
-                <!-- Static Fallback Cards -->
-                <div class="product-card group">
-                    <div class="relative bg-surface-card aspect-[4/4.3] overflow-hidden mb-3.5 flex items-center justify-center p-6">
-                        <span class="absolute top-3 left-3 z-10 bg-olive text-white text-[10px] font-semibold uppercase tracking-widest px-2.5 py-1">Sale</span>
-                        <a href="/shop/" class="w-full h-full flex items-center justify-center">
-                            <img src="https://picsum.photos/seed/decor-prod-31/600/600" alt="Vesper Lounge" loading="lazy" class="product-card-img max-h-full max-w-full object-contain transition-transform duration-300">
-                        </a>
-                        <div class="product-card-action absolute inset-x-0 bottom-0 p-3">
-                            <a href="/shop/" class="w-full bg-ink hover:bg-olive text-white text-[11px] font-semibold uppercase tracking-wider py-2.5 flex items-center justify-center gap-2 transition-colors">
-                                <span>Add to cart</span>
-                            </a>
-                        </div>
-                    </div>
-                    <h3 class="font-heading font-bold text-sm text-ink mb-1"><a href="/shop/" class="hover:text-olive">Vesper Lounge</a></h3>
-                    <div class="flex items-center gap-2 text-xs mb-1">
-                        <span class="font-medium text-ink">{{ currency }} 145</span>
-                        <span class="text-ink-muted line-through text-[11px]">{{ currency }} 180</span>
-                    </div>
-                    <p class="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Furniture</p>
-                </div>
-
-                <div class="product-card group">
-                    <div class="relative bg-surface-card aspect-[4/4.3] overflow-hidden mb-3.5 flex items-center justify-center p-6">
-                        <span class="absolute top-3 left-3 z-10 bg-olive text-white text-[10px] font-semibold uppercase tracking-widest px-2.5 py-1">Sale</span>
-                        <a href="/shop/" class="w-full h-full flex items-center justify-center">
-                            <img src="https://picsum.photos/seed/decor-prod-32/600/600" alt="Apex Chair" loading="lazy" class="product-card-img max-h-full max-w-full object-contain transition-transform duration-300">
-                        </a>
-                        <div class="product-card-action absolute inset-x-0 bottom-0 p-3">
-                            <a href="/shop/" class="w-full bg-ink hover:bg-olive text-white text-[11px] font-semibold uppercase tracking-wider py-2.5 flex items-center justify-center gap-2 transition-colors">
-                                <span>Add to cart</span>
-                            </a>
-                        </div>
-                    </div>
-                    <h3 class="font-heading font-bold text-sm text-ink mb-1"><a href="/shop/" class="hover:text-olive">Apex Chair</a></h3>
-                    <div class="flex items-center gap-2 text-xs mb-1">
-                        <span class="font-medium text-ink">{{ currency }} 95</span>
-                        <span class="text-ink-muted line-through text-[11px]">{{ currency }} 120</span>
-                    </div>
-                    <p class="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Furniture</p>
-                </div>
-
-                <div class="product-card group">
-                    <div class="relative bg-surface-card aspect-[4/4.3] overflow-hidden mb-3.5 flex items-center justify-center p-6">
-                        <span class="absolute top-3 left-3 z-10 bg-olive text-white text-[10px] font-semibold uppercase tracking-widest px-2.5 py-1">Sale</span>
-                        <a href="/shop/" class="w-full h-full flex items-center justify-center">
-                            <img src="https://picsum.photos/seed/decor-prod-33/600/600" alt="Aether Chair" loading="lazy" class="product-card-img max-h-full max-w-full object-contain transition-transform duration-300">
-                        </a>
-                        <div class="product-card-action absolute inset-x-0 bottom-0 p-3">
-                            <a href="/shop/" class="w-full bg-ink hover:bg-olive text-white text-[11px] font-semibold uppercase tracking-wider py-2.5 flex items-center justify-center gap-2 transition-colors">
-                                <span>Add to cart</span>
-                            </a>
-                        </div>
-                    </div>
-                    <h3 class="font-heading font-bold text-sm text-ink mb-1"><a href="/shop/" class="hover:text-olive">Aether Chair</a></h3>
-                    <div class="flex items-center gap-2 text-xs mb-1">
-                        <span class="font-medium text-ink">{{ currency }} 110</span>
-                        <span class="text-ink-muted line-through text-[11px]">{{ currency }} 140</span>
-                    </div>
-                    <p class="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Furniture</p>
-                </div>
-
-                <div class="product-card group">
-                    <div class="relative bg-surface-card aspect-[4/4.3] overflow-hidden mb-3.5 flex items-center justify-center p-6">
-                        <a href="/shop/" class="w-full h-full flex items-center justify-center">
-                            <img src="https://picsum.photos/seed/decor-prod-34/600/600" alt="Bespoke Pouffe" loading="lazy" class="product-card-img max-h-full max-w-full object-contain transition-transform duration-300">
-                        </a>
-                        <div class="product-card-action absolute inset-x-0 bottom-0 p-3">
-                            <a href="/shop/" class="w-full bg-ink hover:bg-olive text-white text-[11px] font-semibold uppercase tracking-wider py-2.5 flex items-center justify-center gap-2 transition-colors">
-                                <span>Add to cart</span>
-                            </a>
-                        </div>
-                    </div>
-                    <h3 class="font-heading font-bold text-sm text-ink mb-1"><a href="/shop/" class="hover:text-olive">Bespoke Pouffe</a></h3>
-                    <div class="flex items-center gap-2 text-xs mb-1">
-                        <span class="font-medium text-ink">{{ currency }} 65</span>
-                    </div>
-                    <p class="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Furniture</p>
-                </div>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-
-<!-- 5. PROMO BANNER -->
-<section class="relative bg-[#E6DDD6] bg-cover bg-center py-20 md:py-28" style="background-image: url('https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=2000');">
-    <div class="absolute inset-0 bg-white/45 md:bg-transparent md:bg-gradient-to-r md:from-[#EAE2DC]/95 md:via-[#EAE2DC]/75 md:to-transparent"></div>
-    <div class="site-container relative z-10">
-        <div class="max-w-md">
-            <h2 class="font-heading font-bold text-3xl md:text-4xl text-ink leading-tight mb-4">
-                Up to 50% Off Interior Home Decor
-            </h2>
-            <p class="text-xs md:text-sm text-ink-muted leading-relaxed mb-7">
-                Refresh your living space with sculptural ceramic vases, minimalist lighting, and handcrafted accents.
-            </p>
-            <a href="/shop/" class="inline-block bg-olive hover:bg-olive-dark text-white text-[11px] font-semibold uppercase tracking-[0.15em] px-7 py-3.5 transition-colors">
-                Details
-            </a>
-        </div>
-    </div>
-</section>
-
-<!-- 6. FEATURED PRODUCTS -->
-<section class="py-20">
-    <div class="site-container">
-        <h2 class="font-heading font-bold text-2xl md:text-[30px] text-ink text-center mb-10">Featured Products</h2>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7">
-            {% for p in featured_products %}
-                {% include 'includes/product_card.html' with product=p %}
-            {% empty %}
-                <!-- Static Fallback Cards -->
-                <div class="product-card group">
-                    <div class="relative bg-surface-card aspect-[4/4.3] overflow-hidden mb-3.5 flex items-center justify-center p-6">
-                        <span class="absolute top-3 left-3 z-10 bg-olive text-white text-[10px] font-semibold uppercase tracking-widest px-2.5 py-1">Sale</span>
-                        <a href="/shop/" class="w-full h-full flex items-center justify-center">
-                            <img src="https://picsum.photos/seed/decor-prod-35/600/600" alt="Vesper Lounge" loading="lazy" class="product-card-img max-h-full max-w-full object-contain transition-transform duration-300">
-                        </a>
-                        <div class="product-card-action absolute inset-x-0 bottom-0 p-3">
-                            <a href="/shop/" class="w-full bg-ink hover:bg-olive text-white text-[11px] font-semibold uppercase tracking-wider py-2.5 flex items-center justify-center gap-2 transition-colors">
-                                <span>Add to cart</span>
-                            </a>
-                        </div>
-                    </div>
-                    <h3 class="font-heading font-bold text-sm text-ink mb-1"><a href="/shop/" class="hover:text-olive">Vesper Lounge</a></h3>
-                    <div class="flex items-center gap-2 text-xs mb-1">
-                        <span class="font-medium text-ink">{{ currency }} 145</span>
-                        <span class="text-ink-muted line-through text-[11px]">{{ currency }} 180</span>
-                    </div>
-                    <p class="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Furniture</p>
-                </div>
-
-                <div class="product-card group">
-                    <div class="relative bg-surface-card aspect-[4/4.3] overflow-hidden mb-3.5 flex items-center justify-center p-6">
-                        <a href="/shop/" class="w-full h-full flex items-center justify-center">
-                            <img src="https://picsum.photos/seed/decor-prod-36/600/600" alt="Lumina Table Lamp" loading="lazy" class="product-card-img max-h-full max-w-full object-contain transition-transform duration-300">
-                        </a>
-                        <div class="product-card-action absolute inset-x-0 bottom-0 p-3">
-                            <a href="/shop/" class="w-full bg-ink hover:bg-olive text-white text-[11px] font-semibold uppercase tracking-wider py-2.5 flex items-center justify-center gap-2 transition-colors">
-                                <span>Add to cart</span>
-                            </a>
-                        </div>
-                    </div>
-                    <h3 class="font-heading font-bold text-sm text-ink mb-1"><a href="/shop/" class="hover:text-olive">Lumina Table Lamp</a></h3>
-                    <div class="flex items-center gap-2 text-xs mb-1">
-                        <span class="font-medium text-ink">{{ currency }} 75</span>
-                    </div>
-                    <p class="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Lighting</p>
-                </div>
-
-                <div class="product-card group">
-                    <div class="relative bg-surface-card aspect-[4/4.3] overflow-hidden mb-3.5 flex items-center justify-center p-6">
-                        <a href="/shop/" class="w-full h-full flex items-center justify-center">
-                            <img src="https://picsum.photos/seed/decor-prod-37/600/600" alt="Terra Stool" loading="lazy" class="product-card-img max-h-full max-w-full object-contain transition-transform duration-300">
-                        </a>
-                        <div class="product-card-action absolute inset-x-0 bottom-0 p-3">
-                            <a href="/shop/" class="w-full bg-ink hover:bg-olive text-white text-[11px] font-semibold uppercase tracking-wider py-2.5 flex items-center justify-center gap-2 transition-colors">
-                                <span>Add to cart</span>
-                            </a>
-                        </div>
-                    </div>
-                    <h3 class="font-heading font-bold text-sm text-ink mb-1"><a href="/shop/" class="hover:text-olive">Terra Stool</a></h3>
-                    <div class="flex items-center gap-2 text-xs mb-1">
-                        <span class="font-medium text-ink">{{ currency }} 54</span>
-                    </div>
-                    <p class="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Furniture</p>
-                </div>
-
-                <div class="product-card group">
-                    <div class="relative bg-surface-card aspect-[4/4.3] overflow-hidden mb-3.5 flex items-center justify-center p-6">
-                        <span class="absolute top-3 left-3 z-10 bg-olive text-white text-[10px] font-semibold uppercase tracking-widest px-2.5 py-1">Sale</span>
-                        <a href="/shop/" class="w-full h-full flex items-center justify-center">
-                            <img src="https://picsum.photos/seed/decor-prod-38/600/600" alt="Apex Chair" loading="lazy" class="product-card-img max-h-full max-w-full object-contain transition-transform duration-300">
-                        </a>
-                        <div class="product-card-action absolute inset-x-0 bottom-0 p-3">
-                            <a href="/shop/" class="w-full bg-ink hover:bg-olive text-white text-[11px] font-semibold uppercase tracking-wider py-2.5 flex items-center justify-center gap-2 transition-colors">
-                                <span>Add to cart</span>
-                            </a>
-                        </div>
-                    </div>
-                    <h3 class="font-heading font-bold text-sm text-ink mb-1"><a href="/shop/" class="hover:text-olive">Apex Chair</a></h3>
-                    <div class="flex items-center gap-2 text-xs mb-1">
-                        <span class="font-medium text-ink">{{ currency }} 95</span>
-                        <span class="text-ink-muted line-through text-[11px]">{{ currency }} 120</span>
-                    </div>
-                    <p class="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Furniture</p>
-                </div>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-
-<!-- 7. TESTIMONIAL SECTION -->
-<section class="relative bg-[#767A72] bg-cover bg-center py-20" style="background-image: url('https://images.unsplash.com/photo-1600585152220-90363fe7e115?ixlib=rb-1.2.1&q=85&fm');">
-    <div class="absolute inset-0 bg-[#5C6158]/70"></div>
-    <div class="site-container relative z-10">
-        <div class="max-w-4xl mx-auto bg-white p-6 md:p-10 shadow-sm">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-                <!-- Left Featured Product Box -->
-                <div class="md:col-span-5">
-                    <div class="relative bg-surface-card p-6 aspect-square flex flex-col justify-between">
-                        <span class="self-end bg-white text-ink font-heading font-bold text-xs px-3 py-1.5 shadow-2xs">
-                            {{ currency }} 23
-                        </span>
-                        <img src="https://picsum.photos/seed/decor-stool-43/400/400" alt="Pedestal Table" loading="lazy" class="max-h-44 mx-auto object-contain">
-                        <div>
-                            <p class="font-heading font-bold text-xs text-ink">Pedestal Stool</p>
-                            <p class="text-[10px] uppercase tracking-wider text-ink-muted">Solid Oak</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Right Customer Review -->
-                <div class="md:col-span-7">
-                    <!-- 5 Yellow Stars -->
-                    <div class="flex items-center gap-1 text-amber-400 mb-3" aria-label="5 out of 5 stars">
-                        {% for i in "12345" %}
-                        <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20">
-                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-                        </svg>
                         {% endfor %}
                     </div>
-
-                    <h3 class="font-heading font-bold text-xl text-ink mb-3">
-                        Good Quality! Highly recommended!
-                    </h3>
-                    <p class="text-xs md:text-sm text-ink-muted leading-relaxed mb-6">
-                        "The craftsmanship and finish exceeded expectations. It arrived carefully packaged and immediately elevated the warmth of our living space."
-                    </p>
-
-                    <div class="flex items-center gap-3.5">
-                        <img src="https://picsum.photos/seed/decor-avatar-44/100/100" alt="Client Avatar" loading="lazy" class="w-11 h-11 rounded-full object-cover">
-                        <div>
-                            <p class="font-heading font-bold text-xs text-ink">Clara Vance</p>
-                            <p class="text-[11px] text-ink-muted">Interior Stylist</p>
-                        </div>
-                    </div>
+                    <div class="swiper-button-prev !w-8 !h-8 !rounded-full !bg-white/85 !text-brand after:!text-xs hover:!bg-white shadow"></div>
+                    <div class="swiper-button-next !w-8 !h-8 !rounded-full !bg-white/85 !text-brand after:!text-xs hover:!bg-white shadow"></div>
+                    <div class="swiper-pagination"></div>
                 </div>
+            </div>
+
+            <!-- Right Static Promo Banner (~35%) -->
+            <div class="lg:col-span-4">
+                {% if hero_side_banner %}
+                <a href="{{ hero_side_banner.url|default:'#' }}" class="block w-full h-[200px] sm:h-[260px] lg:h-[330px] rounded-lg overflow-hidden shadow-xs border border-cardborder">
+                    <img src="{{ hero_side_banner.image_url }}" alt="{{ hero_side_banner.title|default:'Special Offer' }}" class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300">
+                </a>
+                {% else %}
+                <div class="w-full h-[200px] lg:h-[330px] rounded-lg bg-navdark text-white flex flex-col items-center justify-center p-6 text-center">
+                    <span class="text-brand font-bold text-sm uppercase tracking-wider">Season Special</span>
+                    <p class="text-xl font-bold mt-1">Pre-Order Fresh Harvest</p>
+                    <a href="{% url 'category_list' %}" class="mt-4 px-5 py-2 bg-brand rounded text-xs font-bold hover:bg-brandHover transition">Shop Now</a>
+                </div>
+                {% endif %}
             </div>
         </div>
     </div>
 </section>
 
-<!-- 8. LATEST NEWS -->
-<section class="py-20">
-    <div class="site-container">
-        <h2 class="font-heading font-bold text-2xl md:text-[30px] text-ink text-center mb-10">Latest News</h2>
+<!-- 2. Featured Categories Carousel -->
+{% if featured_categories %}
+<section class="py-5">
+    <div class="max-w-[1240px] mx-auto px-4">
+        <h2 class="text-[18px] sm:text-[20px] font-semibold text-center text-[#222222] mb-5">
+            Featured Categories
+        </h2>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
-            <!-- News Card 1 -->
-            <article class="group">
-                <a href="#" class="block bg-surface-card aspect-[16/10] overflow-hidden mb-4">
-                    <img src="https://picsum.photos/seed/decor-news-51/600/400" alt="Minimalist Living Room" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
-                </a>
-                <span class="block text-[10px] font-semibold uppercase tracking-[0.15em] text-olive mb-1.5">Interior Design</span>
-                <h3 class="font-heading font-bold text-base text-ink mb-2 group-hover:text-olive transition-colors">
-                    <a href="#">Balancing Warm Woods with Neutral Textiles</a>
-                </h3>
-                <p class="text-xs text-ink-muted leading-relaxed">
-                    Discover how natural oak accents and unbleached linen create calm, enduring spaces throughout the year.
-                </p>
-            </article>
+        <div class="relative px-4 sm:px-6">
+            <div class="swiper category-swiper">
+                <div class="swiper-wrapper">
+                    {% for cat in featured_categories %}
+                    <div class="swiper-slide">
+                        <a href="{{ cat.get_absolute_url|default:cat.url|default:'#' }}" class="flex flex-col items-center group">
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 bg-white border border-cardborder rounded-md p-3 flex items-center justify-center shadow-2xs group-hover:border-brand group-hover:shadow transition">
+                                {% if cat.image %}
+                                    <img src="{{ cat.image.url }}" alt="{{ cat.name }}" class="max-w-full max-h-full object-contain group-hover:scale-105 transition-transform">
+                                {% elif cat.image_url %}
+                                    <img src="{{ cat.image_url }}" alt="{{ cat.name }}" class="max-w-full max-h-full object-contain group-hover:scale-105 transition-transform">
+                                {% else %}
+                                    <i class="fa-solid {{ cat.icon|default:'fa-basket-shopping' }} text-2xl text-brand"></i>
+                                {% endif %}
+                            </div>
+                            <span class="mt-2 text-[12px] font-medium text-[#333333] group-hover:text-brand text-center line-clamp-1">
+                                {{ cat.name }}
+                            </span>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
 
-            <!-- News Card 2 -->
-            <article class="group">
-                <a href="#" class="block bg-surface-card aspect-[16/10] overflow-hidden mb-4">
-                    <img src="https://picsum.photos/seed/decor-news-52/600/400" alt="Sculptural Ceramics" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
-                </a>
-                <span class="block text-[10px] font-semibold uppercase tracking-[0.15em] text-olive mb-1.5">Styling Tips</span>
-                <h3 class="font-heading font-bold text-base text-ink mb-2 group-hover:text-olive transition-colors">
-                    <a href="#">Choosing Sculptural Vessels for Every Corner</a>
-                </h3>
-                <p class="text-xs text-ink-muted leading-relaxed">
-                    A quick guide to pairing matte stoneware vases and dried botanicals on consoles and shelving units.
-                </p>
-            </article>
-
-            <!-- News Card 3 -->
-            <article class="group">
-                <a href="#" class="block bg-surface-card aspect-[16/10] overflow-hidden mb-4">
-                    <img src="https://picsum.photos/seed/decor-news-53/600/400" alt="Compact Seating" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
-                </a>
-                <span class="block text-[10px] font-semibold uppercase tracking-[0.15em] text-olive mb-1.5">Architecture</span>
-                <h3 class="font-heading font-bold text-base text-ink mb-2 group-hover:text-olive transition-colors">
-                    <a href="#">Compact Accent Chairs for Modern Apartments</a>
-                </h3>
-                <p class="text-xs text-ink-muted leading-relaxed">
-                    Maximize floor space without compromising ergonomic comfort using low-profile curved lounge seating.
-                </p>
-            </article>
+            <button type="button" class="cat-prev absolute left-0 top-10 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-brand text-white hover:bg-brandHover flex items-center justify-center shadow transition" aria-label="Previous categories">
+                <i class="fa-solid fa-chevron-left text-xs"></i>
+            </button>
+            <button type="button" class="cat-next absolute right-0 top-10 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-brand text-white hover:bg-brandHover flex items-center justify-center shadow transition" aria-label="Next categories">
+                <i class="fa-solid fa-chevron-right text-xs"></i>
+            </button>
         </div>
     </div>
 </section>
+{% endif %}
 
-{% endwith %}
+<!-- 3. Top Selling Products (2x2 Horizontal Cards) -->
+{% if top_selling_products %}
+<section class="py-6">
+    <div class="max-w-[1240px] mx-auto px-4">
+        <h2 class="text-[18px] sm:text-[20px] font-semibold text-center text-[#222222] mb-5">
+            Top Selling Products
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for product in top_selling_products|slice:":4" %}
+            <article class="bg-white border border-cardborder rounded-[5px] p-4 flex items-center gap-4 relative hover:shadow-md transition-shadow overflow-hidden">
+                {% if product.tag %}
+                <span class="absolute top-0 right-0 bg-brand text-white text-[10px] font-bold px-2.5 py-1 rounded-bl-[5px] flex items-center gap-1">
+                    <i class="fa-regular fa-circle-check text-[9px]"></i> {{ product.tag }}
+                </span>
+                {% endif %}
+
+                <!-- Left Thumbnail + Discount Badge -->
+                <a href="{{ product.get_absolute_url|default:'#' }}" class="relative w-28 h-28 sm:w-36 sm:h-36 shrink-0 flex items-center justify-center">
+                    {% if product.discount_badge %}
+                    <span class="absolute top-0 right-0 z-10 w-11 h-11 rounded-full bg-[#D91B24] text-white flex flex-col items-center justify-center shadow leading-none">
+                        <span class="text-[11px] font-extrabold">{{ product.discount_badge }}</span>
+                        <span class="text-[6px] font-bold uppercase tracking-wider mt-0.5">DISCOUNT</span>
+                    </span>
+                    {% endif %}
+                    <img src="{% if product.image %}{{ product.image.url }}{% else %}{{ product.image_url }}{% endif %}" alt="{{ product.name }}" class="max-w-full max-h-full object-contain">
+                </a>
+
+                <!-- Right Info & Actions -->
+                <div class="flex-1 min-w-0 pt-2">
+                    <h3 class="text-[14px] sm:text-[15px] font-semibold text-[#222222] leading-snug line-clamp-2">
+                        <a href="{{ product.get_absolute_url|default:'#' }}" class="hover:text-brand transition">{{ product.name }}</a>
+                    </h3>
+
+                    <div class="mt-1.5 flex items-baseline gap-2">
+                        <span class="text-brand font-bold text-[15px]">
+                            {{ site.currency|default:"৳" }}{{ product.price|floatformat:0 }}
+                        </span>
+                        {% if product.old_price %}
+                        <span class="text-gray-400 line-through text-[12px]">
+                            {{ site.currency|default:"৳" }}{{ product.old_price|floatformat:0 }}
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    {% if product.save_amount %}
+                    <span class="inline-block mt-1.5 bg-[#DCFCE7] text-[#15803D] text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        Save {{ site.currency|default:"৳" }}{{ product.save_amount }}
+                    </span>
+                    {% endif %}
+
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <button
+                            type="button"
+                            data-add-to-cart
+                            data-id="{{ product.id }}"
+                            data-name="{{ product.name|escapejs }}"
+                            data-price="{{ product.price }}"
+                            data-image="{% if product.image %}{{ product.image.url }}{% else %}{{ product.image_url|default:'' }}{% endif %}"
+                            data-url="{{ product.get_absolute_url|default:'#' }}"
+                            class="px-3 py-1.5 border border-brand text-brand hover:bg-brand hover:text-white rounded-[4px] text-[12px] font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
+                        >
+                            <i class="fa-solid fa-cart-shopping text-[11px]"></i> Add To Cart
+                        </button>
+                        <a href="{{ product.get_absolute_url|default:'#' }}" class="px-3.5 py-1.5 bg-brand hover:bg-brandHover text-white rounded-[4px] text-[12px] font-semibold inline-flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-bag-shopping text-[11px]"></i> Buy now
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- 4. Our Brands Row -->
+{% if brands %}
+<section class="py-5">
+    <div class="max-w-[1240px] mx-auto px-4">
+        {% include 'partials/section_header.html' with title='Our Brands' view_all_url=brands_url|default:'#' view_all_label='SEE ALL' %}
+
+        <div class="swiper brands-swiper pb-7">
+            <div class="swiper-wrapper">
+                {% for brand in brands %}
+                <div class="swiper-slide">
+                    <a href="{{ brand.get_absolute_url|default:brand.url|default:'#' }}" class="h-[74px] bg-white border border-cardborder rounded-[5px] px-5 py-3 flex items-center justify-center hover:border-brand hover:shadow-xs transition">
+                        {% if brand.logo %}
+                            <img src="{{ brand.logo.url }}" alt="{{ brand.name }}" class="max-h-10 max-w-full object-contain">
+                        {% elif brand.logo_url %}
+                            <img src="{{ brand.logo_url }}" alt="{{ brand.name }}" class="max-h-10 max-w-full object-contain">
+                        {% else %}
+                            <span class="font-extrabold text-lg text-[#222222] tracking-tight">{{ brand.name }}</span>
+                        {% endif %}
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="swiper-pagination !bottom-0"></div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- 5. Top Product Carousel Sections (e.g. All Natural Honey) -->
+{% for section in top_carousels %}
+    {% include 'partials/product_carousel.html' with title=section.title products=section.products view_all_url=section.view_all_url %}
+{% endfor %}
+
+<!-- 6. Exclusive Combo Deals (Peach Container) -->
+{% if combos %}
+<section class="py-6">
+    <div class="max-w-[1240px] mx-auto px-4">
+        <div class="bg-[#FFE6D2] rounded-lg p-4 sm:p-6">
+            <div class="flex items-center justify-between gap-4 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded bg-brand text-white flex items-center justify-center">
+                        <i class="fa-solid fa-gift text-sm"></i>
+                    </span>
+                    <h2 class="text-[18px] sm:text-[20px] font-bold text-[#222222]">Exclusive Combo Deals</h2>
+                </div>
+                <a href="{{ combos_url|default:'#' }}" class="px-3.5 py-1.5 bg-brand hover:bg-brandHover text-white rounded text-[12px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition">
+                    <span>View All Combos</span>
+                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                </a>
+            </div>
+
+            <div class="swiper product-carousel relative pb-8">
+                <div class="swiper-wrapper">
+                    {% for combo in combos %}
+                    <div class="swiper-slide h-auto">
+                        {% include 'partials/combo_card.html' with combo=combo %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="swiper-pagination !bottom-0"></div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- 7. Middle Carousels (e.g. Premium Dates) -->
+{% for section in middle_carousels %}
+    {% include 'partials/product_carousel.html' with title=section.title products=section.products view_all_url=section.view_all_url %}
+{% endfor %}
+
+<!-- 8. Full-Width Promotional Banner -->
+{% if mid_banner %}
+<section class="py-4">
+    <div class="max-w-[1240px] mx-auto px-4">
+        <a href="{{ mid_banner.url|default:'#' }}" class="block rounded-lg overflow-hidden border border-cardborder shadow-2xs">
+            <img src="{{ mid_banner.image_url }}" alt="{{ mid_banner.title|default:'Promotional Banner' }}" class="w-full h-auto max-h-[260px] object-cover">
+        </a>
+    </div>
+</section>
+{% endif %}
+
+<!-- 9. Bottom Carousels (e.g. Cooking Essentials, Organic Certified) -->
+{% for section in bottom_carousels %}
+    {% include 'partials/product_carousel.html' with title=section.title products=section.products view_all_url=section.view_all_url %}
+{% endfor %}
+
+<!-- 10. Just For You 5-Column Grid + Load More -->
+{% if just_for_you_products %}
+<section class="py-6">
+    <div class="max-w-[1240px] mx-auto px-4">
+        {% include 'partials/section_header.html' with title='Just For You' view_all_url=all_products_url|default:'#' view_all_label='VIEW ALL PRODUCTS' %}
+
+        <div id="just-for-you-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+            {% for product in just_for_you_products %}
+                <div class="jfy-item {% if forloop.counter > 10 %}hidden{% endif %}">
+                    {% include 'partials/product_card.html' with product=product %}
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if just_for_you_products|length > 10 %}
+        <div class="mt-6 text-center">
+            <button
+                type="button"
+                id="load-more-jfy"
+                class="px-7 py-2 border border-brand text-brand hover:bg-brand hover:text-white rounded text-[12px] font-bold uppercase tracking-wider transition cursor-pointer"
+            >
+                LOAD MORE
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+<!-- 11. Customer Testimonials -->
+{% if testimonials %}
+<section class="py-8">
+    <div class="max-w-[1240px] mx-auto px-4">
+        <div class="swiper testimonials-swiper pb-8">
+            <div class="swiper-wrapper">
+                {% for item in testimonials %}
+                <div class="swiper-slide h-auto">
+                    <div class="bg-[#F4F4F6] border border-gray-200 rounded-md p-5 h-full flex flex-col justify-between">
+                        <div>
+                            <p class="text-[13px] text-gray-600 leading-relaxed">{{ item.quote }}</p>
+                            <div class="mt-3 flex items-center gap-0.5 text-brand text-xs">
+                                {% for i in "12345" %}
+                                    <i class="fa-solid fa-star"></i>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mt-4 flex items-center gap-3">
+                            {% if item.avatar_url %}
+                                <img src="{{ item.avatar_url }}" alt="{{ item.name }}" class="w-9 h-9 rounded-full object-cover border border-gray-300">
+                            {% else %}
+                                <span class="w-9 h-9 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-user text-xs"></i>
+                                </span>
+                            {% endif %}
+                            <div>
+                                <p class="text-[13px] font-semibold text-[#222222] leading-tight">{{ item.name }}</p>
+                                <p class="text-[11px] text-gray-500">{{ item.role }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="swiper-pagination !bottom-0"></div>
+        </div>
+    </div>
+</section>
+{% endif %}
 {% endblock %}

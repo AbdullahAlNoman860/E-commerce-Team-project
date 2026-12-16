@@ -1,0 +1,93 @@
+<!-- Dark Category Navigation Bar (Desktop) -->
+<nav class="bg-navdark text-white hidden lg:block relative z-30 shadow-sm" aria-label="Main category navigation">
+    <div class="max-w-[1240px] mx-auto px-4">
+        <ul class="flex items-center flex-wrap gap-x-5 xl:gap-x-6 text-[13px] font-medium">
+            {% for cat in nav_categories %}
+                <li class="relative group py-3">
+                    <a
+                        href="{{ cat.get_absolute_url|default:cat.url|default:'#' }}"
+                        class="inline-flex items-center gap-1 whitespace-nowrap transition-colors {% if current_category and current_category.slug == cat.slug or cat.is_active %}text-brand{% else %}text-white/95 hover:text-brand{% endif %}"
+                    >
+                        <span>{{ cat.name }}</span>
+                        {% if cat.children %}
+                            <i class="fa-solid fa-chevron-down text-[9px] opacity-80 group-hover:rotate-180 transition-transform duration-200"></i>
+                        {% endif %}
+                    </a>
+
+                    {% if cat.children %}
+                    <div class="absolute left-0 top-full pt-0.5 hidden group-hover:block min-w-[200px] z-50">
+                        <ul class="bg-white text-[#333333] rounded-md shadow-lg border border-cardborder py-1.5">
+                            {% for child in cat.children %}
+                            <li>
+                                <a
+                                    href="{{ child.get_absolute_url|default:child.url|default:'#' }}"
+                                    class="block px-4 py-2 text-[13px] hover:bg-orange-50 hover:text-brand transition {% if current_category and current_category.slug == child.slug %}text-brand font-semibold bg-orange-50/50{% endif %}"
+                                >
+                                    {{ child.name }}
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </li>
+            {% empty %}
+                <li class="py-3"><a href="{% url 'category_list' %}" class="hover:text-brand transition">All Products</a></li>
+            {% endfor %}
+        </ul>
+    </div>
+</nav>
+
+<!-- Mobile & "More" Slide-In Navigation Drawer -->
+<div id="mobile-nav-overlay" class="fixed inset-0 bg-black/50 z-50 hidden opacity-0 transition-opacity duration-300" aria-hidden="true"></div>
+<aside
+    id="mobile-nav-drawer"
+    class="fixed top-0 left-0 h-full w-[290px] max-w-[85vw] bg-white z-50 transform -translate-x-full transition-transform duration-300 flex flex-col shadow-2xl"
+    aria-label="Mobile menu"
+>
+    <div class="bg-navdark text-white px-4 py-3.5 flex items-center justify-between">
+        <span class="font-bold text-[15px] tracking-wide">{{ site.name|default:"GORIBER BAZAR" }} Menu</span>
+        <button type="button" id="mobile-menu-close" class="text-white/80 hover:text-brand p-1" aria-label="Close menu">
+            <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto divide-y divide-gray-100">
+        {% for cat in nav_categories %}
+        <div class="mobile-cat-item">
+            {% if cat.children %}
+                <div class="flex items-center justify-between px-4 py-3">
+                    <a href="{{ cat.get_absolute_url|default:cat.url|default:'#' }}" class="text-[14px] font-medium text-gray-800 hover:text-brand">
+                        {{ cat.name }}
+                    </a>
+                    <button type="button" class="mobile-submenu-toggle w-7 h-7 flex items-center justify-center text-gray-500 hover:text-brand" aria-label="Toggle {{ cat.name }} submenu">
+                        <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </button>
+                </div>
+                <ul class="mobile-submenu hidden bg-gray-50 px-6 pb-2 space-y-1">
+                    {% for child in cat.children %}
+                    <li>
+                        <a href="{{ child.get_absolute_url|default:child.url|default:'#' }}" class="block py-1.5 text-[13px] text-gray-600 hover:text-brand">
+                            {{ child.name }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <a href="{{ cat.get_absolute_url|default:cat.url|default:'#' }}" class="block px-4 py-3 text-[14px] font-medium text-gray-800 hover:text-brand">
+                    {{ cat.name }}
+                </a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="p-4 border-t border-gray-200 bg-gray-50 grid grid-cols-2 gap-2 text-[12px]">
+        <a href="{% url 'track_order' %}" class="flex items-center justify-center gap-1.5 py-2 px-3 bg-white border border-cardborder rounded text-gray-700 hover:border-brand hover:text-brand">
+            <i class="fa-solid fa-location-dot"></i> Track Order
+        </a>
+        <a href="{% url 'login' %}" class="flex items-center justify-center gap-1.5 py-2 px-3 bg-brand text-white rounded hover:bg-brandHover">
+            <i class="fa-regular fa-user"></i> Sign In
+        </a>
+    </div>
+</aside>

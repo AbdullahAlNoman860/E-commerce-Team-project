@@ -1,107 +1,103 @@
-<!-- Site Header -->
-<header id="site-header" class="bg-surface-hero sticky top-0 z-50 transition-shadow duration-200">
-    <div class="site-container">
-        <div class="flex items-center justify-between h-20">
+<!-- Top White Header -->
+<header class="bg-white border-b border-gray-100 sticky top-0 z-40">
+    <div class="max-w-[1240px] mx-auto px-4 py-2.5 lg:py-3">
+        <div class="flex flex-wrap items-center justify-between gap-3 lg:gap-6">
 
             <!-- Brand Logo -->
-            <a href="/" class="flex items-center gap-2.5 shrink-0">
-                <svg class="w-6 h-6 text-ink" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M12 2a10 10 0 1 0 10 10c0-.46-.03-.92-.09-1.36a6.5 6.5 0 0 1-8.55-8.55A10.1 10.1 0 0 0 12 2z"/>
-                </svg>
-                <span class="font-heading font-bold text-xl tracking-wider text-ink">DECOR</span>
+            <a href="{% url 'home' %}" class="flex items-center gap-2 shrink-0 group">
+                {% if site.logo %}
+                    <img src="{{ site.logo.url }}" alt="{{ site.name|default:'GORIBER BAZAR' }}" class="h-9 sm:h-10 w-auto object-contain">
+                {% elif site.logo_url %}
+                    <img src="{{ site.logo_url }}" alt="{{ site.name|default:'GORIBER BAZAR' }}" class="h-9 sm:h-10 w-auto object-contain">
+                {% else %}
+                    <span class="w-9 h-9 rounded-lg border-2 border-brand flex items-center justify-center text-brand bg-orange-50/40 shrink-0">
+                        <i class="fa-solid fa-seedling text-lg"></i>
+                    </span>
+                    <span class="flex flex-col leading-none">
+                        <span class="text-[15px] sm:text-[17px] font-extrabold tracking-tight text-brand uppercase">
+                            {{ site.name_top|default:site.name|default:"GORIBER" }}
+                        </span>
+                        {% if site.name_bottom or not site.name %}
+                        <span class="text-[13px] sm:text-[14px] font-bold tracking-wider text-brand uppercase mt-0.5">
+                            {{ site.name_bottom|default:"BAZAR" }}
+                        </span>
+                        {% endif %}
+                    </span>
+                {% endif %}
             </a>
 
-            <!-- Desktop Navigation -->
-            <nav class="hidden md:flex items-center gap-8" aria-label="Main Navigation">
-                <a href="/" class="text-[11px] font-medium uppercase tracking-[0.15em] transition-colors {% if request.path == '/' %}text-olive font-semibold{% else %}text-ink hover:text-olive{% endif %}">Home</a>
-                <a href="/shop/" class="text-[11px] font-medium uppercase tracking-[0.15em] transition-colors {% if '/shop/' in request.path %}text-olive font-semibold{% else %}text-ink hover:text-olive{% endif %}">Shop</a>
-                <a href="#" class="text-[11px] font-medium uppercase tracking-[0.15em] text-ink hover:text-olive transition-colors">About Us</a>
-                <a href="#" class="text-[11px] font-medium uppercase tracking-[0.15em] text-ink hover:text-olive transition-colors">Contact</a>
-            </nav>
-
-            <!-- Action Icons -->
-            <div class="flex items-center gap-5">
-                <!-- Search Toggle -->
-                <button type="button" id="search-toggle" class="text-ink hover:text-olive transition-colors p-1" aria-label="Search">
-                    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                </button>
-
-                <!-- User Account Dropdown -->
-                <div class="relative" id="user-menu-wrapper">
-                    <button type="button" id="user-menu-toggle" class="text-ink hover:text-olive transition-colors p-1 flex items-center" aria-label="Account">
-                        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="12" cy="7" r="4"></circle>
-                        </svg>
+            <!-- Center Search Form -->
+            <form action="{% url 'search' %}" method="GET" class="order-3 md:order-2 w-full md:flex-1 md:max-w-[480px]">
+                <div class="relative flex items-center">
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ request.GET.q|default:'' }}"
+                        placeholder="{{ site.search_placeholder|default:'Search in...' }}"
+                        aria-label="Search products"
+                        class="w-full h-10 pl-4 pr-11 text-[13px] text-gray-700 bg-[#F3F4F6] border border-transparent rounded-md focus:bg-white focus:border-brand/50 focus:outline-none transition"
+                    >
+                    <button
+                        type="submit"
+                        aria-label="Submit search"
+                        class="absolute right-0 top-0 h-10 w-10 flex items-center justify-center text-gray-600 hover:text-brand transition"
+                    >
+                        <i class="fa-solid fa-magnifying-glass text-sm"></i>
                     </button>
-                    <div id="user-dropdown" class="hidden absolute right-0 mt-3 w-48 bg-white border border-line shadow-sm py-2 z-50">
-                        {% if user.is_authenticated %}
-                            <a href="/accounts/profile/" class="block px-4 py-2 text-xs text-ink hover:bg-surface-card hover:text-olive">My Profile</a>
-                            <a href="/my-orders/" class="block px-4 py-2 text-xs text-ink hover:bg-surface-card hover:text-olive">My Orders</a>
-                            {% if user.is_staff %}
-                            <a href="/dashboard/" class="block px-4 py-2 text-xs text-ink hover:bg-surface-card hover:text-olive">Dashboard</a>
-                            {% endif %}
-                            <div class="border-t border-line my-1"></div>
-                            <a href="/accounts/logout/" class="block px-4 py-2 text-xs text-ink-muted hover:bg-surface-card hover:text-ink">Logout</a>
-                        {% else %}
-                            <a href="/accounts/login/" class="block px-4 py-2 text-xs text-ink hover:bg-surface-card hover:text-olive">Login</a>
-                            <a href="/accounts/register/" class="block px-4 py-2 text-xs text-ink hover:bg-surface-card hover:text-olive">Register</a>
-                        {% endif %}
-                    </div>
                 </div>
+            </form>
 
-                <!-- Shopping Bag -->
-                <a href="/cart/" class="relative text-ink hover:text-olive transition-colors p-1" aria-label="Shopping Bag">
-                    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-                        <line x1="3" y1="6" x2="21" y2="6"></line>
-                        <path d="M16 10a4 4 0 0 1-8 0"></path>
-                    </svg>
-                    <span class="absolute -top-1 -right-1.5 bg-olive text-white text-[9px] font-semibold w-4 h-4 rounded-full flex items-center justify-center">
-                        {{ cart_count|default:0 }}
-                    </span>
+            <!-- Right Action Icons (Track Order, Sign In, Wishlist, Cart, More) -->
+            <div class="order-2 md:order-3 flex items-center gap-3.5 sm:gap-5 shrink-0">
+                <a href="{% url 'track_order' %}" class="hidden sm:flex flex-col items-center justify-center text-[#333333] hover:text-brand transition">
+                    <i class="fa-solid fa-location-dot text-[17px] mb-1"></i>
+                    <span class="text-[11px] font-medium leading-none">Track Order</span>
                 </a>
 
-                <!-- Mobile Hamburger Button -->
-                <button type="button" id="mobile-menu-toggle" class="md:hidden text-ink hover:text-olive p-1" aria-label="Toggle Menu">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="3" y1="6" x2="21" y2="6"></line>
-                        <line x1="3" y1="12" x2="21" y2="12"></line>
-                        <line x1="3" y1="18" x2="21" y2="18"></line>
-                    </svg>
+                {% if user.is_authenticated %}
+                <a href="{% url 'account' %}" class="flex flex-col items-center justify-center text-[#333333] hover:text-brand transition">
+                    <i class="fa-regular fa-user text-[17px] mb-1"></i>
+                    <span class="text-[11px] font-medium leading-none hidden sm:inline">{{ user.first_name|default:"Account" }}</span>
+                </a>
+                {% else %}
+                <a href="{% url 'login' %}" class="flex flex-col items-center justify-center text-[#333333] hover:text-brand transition">
+                    <i class="fa-regular fa-user text-[17px] mb-1"></i>
+                    <span class="text-[11px] font-medium leading-none hidden sm:inline">Sign In</span>
+                </a>
+                {% endif %}
+
+                <a href="{% url 'wishlist' %}" class="hidden sm:flex flex-col items-center justify-center text-[#333333] hover:text-brand transition relative">
+                    <i class="fa-regular fa-heart text-[17px] mb-1"></i>
+                    <span class="text-[11px] font-medium leading-none">Wishlist</span>
+                </a>
+
+                <button
+                    type="button"
+                    data-open-cart
+                    class="flex flex-col items-center justify-center text-[#333333] hover:text-brand transition relative focus:outline-none"
+                    aria-label="Open shopping cart"
+                >
+                    <span class="relative inline-flex">
+                        <i class="fa-solid fa-cart-shopping text-[17px] mb-1"></i>
+                        <span
+                            data-cart-count
+                            class="absolute -top-2 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-brand text-white text-[10px] font-bold flex items-center justify-center leading-none"
+                        >{{ cart_count|default:0 }}</span>
+                    </span>
+                    <span class="text-[11px] font-medium leading-none hidden sm:inline">Cart</span>
+                </button>
+
+                <button
+                    type="button"
+                    id="mobile-menu-open"
+                    class="flex flex-col items-center justify-center text-[#333333] hover:text-brand transition focus:outline-none"
+                    aria-label="Open navigation menu"
+                >
+                    <i class="fa-solid fa-bars text-[18px] mb-1"></i>
+                    <span class="text-[11px] font-medium leading-none hidden sm:inline">More</span>
                 </button>
             </div>
-        </div>
-    </div>
 
-    <!-- Expandable Search Bar Overlay -->
-    <div id="search-bar-overlay" class="hidden border-t border-line bg-white">
-        <div class="site-container py-3">
-            <form method="get" action="/shop/" class="flex items-center gap-3">
-                <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search furniture, lighting, vases..." class="w-full text-sm text-ink placeholder-ink-muted bg-transparent focus:outline-none py-1.5">
-                <button type="submit" class="bg-olive hover:bg-olive-dark text-white text-[11px] font-semibold uppercase tracking-widest px-5 py-2.5 transition-colors">
-                    Search
-                </button>
-                <button type="button" id="search-close" class="text-ink-muted hover:text-ink p-1.5" aria-label="Close Search">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
-                </button>
-            </form>
         </div>
-    </div>
-
-    <!-- Mobile Navigation Drawer -->
-    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-line">
-        <nav class="site-container py-4 flex flex-col gap-3">
-            <a href="/" class="text-xs font-medium uppercase tracking-[0.15em] py-1.5 {% if request.path == '/' %}text-olive font-semibold{% else %}text-ink{% endif %}">Home</a>
-            <a href="/shop/" class="text-xs font-medium uppercase tracking-[0.15em] py-1.5 {% if '/shop/' in request.path %}text-olive font-semibold{% else %}text-ink{% endif %}">Shop</a>
-            <a href="#" class="text-xs font-medium uppercase tracking-[0.15em] py-1.5 text-ink">About Us</a>
-            <a href="#" class="text-xs font-medium uppercase tracking-[0.15em] py-1.5 text-ink">Contact</a>
-        </nav>
     </div>
 </header>
