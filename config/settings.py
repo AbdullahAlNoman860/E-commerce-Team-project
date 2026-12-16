@@ -37,12 +37,12 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'core',
+    'dashboard',
     'accounts',
     'catalog',
     'cart',
     'orders',
-    'dashboard'
+    'Products',
     ]
 
 MIDDLEWARE = [
