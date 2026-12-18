@@ -85,13 +85,15 @@
                                 <i class="fa-solid fa-minus text-xs"></i>
                             </button>
                             <input
-                                type="number"
-                                id="detail-qty"
-                                value="1"
-                                min="1"
-                                max="99"
-                                class="w-10 text-center text-[14px] font-semibold text-gray-800 border-0 focus:outline-none"
-                            >
+    type="number"
+    id="detail-qty"
+    name="quantity"
+    form="add-to-cart-form"
+    value="1"
+    min="1"
+    max="{{ product.stock }}"
+    class="w-10 text-center text-[14px] font-semibold text-gray-800 border-0 focus:outline-none"
+>
                             <button type="button" data-qty-plus aria-label="Increase quantity"
                                     class="w-8 h-8 rounded-full border border-cardborder text-gray-600 hover:border-brand hover:text-brand flex items-center justify-center transition">
                                 <i class="fa-solid fa-plus text-xs"></i>
@@ -101,18 +103,18 @@
 
                     <!-- 2x2 Action Buttons Grid -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                        <button
-                            type="button"
-                            id="detail-add-to-cart"
-                            data-id="{{ product.id }}"
-                            data-name="{{ product.name|escapejs }}"
-                            data-price="{{ product.price }}"
-                            data-image="{% if product.image %}{{ product.image.url }}{% else %}{{ product.image_url|default:'' }}{% endif %}"
-                            data-url="{{ product.get_absolute_url|default:'#' }}"
-                            class="py-2.5 px-4 bg-brand hover:bg-brandHover text-white font-bold text-[12px] uppercase tracking-wide rounded-[4px] flex items-center justify-center gap-2 transition cursor-pointer"
-                        >
-                            <i class="fa-solid fa-bag-shopping"></i> ADD TO CART
-                        </button>
+                        <form method="POST"
+      action="{% url 'cart:add_to_cart' product.id %}"
+      id="add-to-cart-form">
+    {% csrf_token %}
+
+    <button
+        type="submit"
+        class="py-2.5 px-4 bg-brand hover:bg-brandHover text-white font-bold text-[12px] uppercase tracking-wide rounded-[4px] flex items-center justify-center gap-2 transition cursor-pointer"
+    >
+        <i class="fa-solid fa-bag-shopping"></i> ADD TO CART
+    </button>
+</form>
 
                         <a
                             href="{% url 'checkout' %}?product={{ product.id }}"
