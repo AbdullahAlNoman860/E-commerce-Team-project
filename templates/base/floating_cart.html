@@ -20,16 +20,16 @@
 <div id="cart-drawer-overlay" class="fixed inset-0 bg-black/50 z-50 hidden opacity-0 transition-opacity duration-300" aria-hidden="true"></div>
 <aside
     id="cart-drawer"
+    data-cart-state-url="{% url 'cart:cart_state' %}"
     class="fixed top-0 right-0 h-full w-[360px] max-w-[92vw] bg-white z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl"
     aria-label="Shopping Cart"
 >
-    <div class="px-4 py-3.5 bg-navdark text-white flex items-center justify-between">
-        <div class="flex items-center gap-2">
-            <i class="fa-solid fa-bag-shopping text-brand"></i>
-            <span class="font-bold text-[15px]">Your Cart (<span data-cart-count>{{ cart_count|default:0 }}</span>)</span>
+    <div class="px-4 py-3.5 bg-white border-b border-gray-200 flex items-center justify-between">
+        <div class="font-bold text-[13px] tracking-wide text-gray-800">
+            SHOPPING CART (<span data-cart-count>{{ cart_count|default:0 }}</span>)
         </div>
-        <button type="button" id="cart-drawer-close" class="text-white/80 hover:text-brand p-1" aria-label="Close cart">
-            <i class="fa-solid fa-xmark text-lg"></i>
+        <button type="button" id="cart-drawer-close" class="text-gray-600 hover:text-brand text-[12px] p-1" aria-label="Close cart">
+            Close <span aria-hidden="true">→</span>
         </button>
     </div>
 
@@ -41,20 +41,35 @@
         </div>
     </div>
 
+    <section id="cart-recommendations" class="hidden border-t border-gray-200 bg-white px-4 pt-3 pb-2">
+        <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-[13px] text-gray-800">You May Also Like</h3>
+            <div class="flex items-center gap-1">
+                <button type="button" data-recommend-prev aria-label="Previous recommendations" class="w-6 h-6 rounded-full bg-brand text-white text-xs">‹</button>
+                <button type="button" data-recommend-next aria-label="Next recommendations" class="w-6 h-6 rounded-full bg-brand text-white text-xs">›</button>
+            </div>
+        </div>
+        <div id="cart-recommendation-list" class="flex gap-2 overflow-x-auto snap-x">
+        </div>
+    </section>
+
     <div class="p-4 border-t border-gray-200 bg-gray-50 space-y-3">
         <div class="flex items-center justify-between text-[14px]">
-            <span class="font-medium text-gray-600">Subtotal:</span>
+            <span class="font-medium text-gray-600">Total:</span>
             <span class="font-bold text-brand text-[16px]">
                 {{ site.currency|default:"৳" }}<span data-cart-total>{{ cart_total|default:"0.00"|floatformat:2 }}</span>
             </span>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
-            <a href="{% url 'cart' %}" class="text-center py-2.5 px-3 border border-brand text-brand font-semibold text-[13px] rounded hover:bg-orange-50 transition">
-                View Cart
-            </a>
+        <div class="grid grid-cols-1 gap-2.5">
             <a href="{% url 'checkout' %}" class="text-center py-2.5 px-3 bg-brand text-white font-semibold text-[13px] rounded hover:bg-brandHover transition">
                 Checkout
             </a>
         </div>
     </div>
+    <form id="cart-csrf-token" class="hidden">{% csrf_token %}</form>
 </aside>
+
+<div id="cart-toast" class="fixed top-4 right-4 z-[70] hidden items-center gap-2 rounded-md bg-green-600 px-4 py-3 text-white shadow-lg" role="status" aria-live="polite">
+    <i class="fa-solid fa-check" aria-hidden="true"></i>
+    <span id="cart-toast-message">Added to Cart</span>
+</div>

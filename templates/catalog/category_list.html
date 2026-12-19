@@ -178,8 +178,8 @@
                         {% for cat in selected_categories %}<input type="hidden" name="category" value="{{ cat }}">{% endfor %}
                         {% for b in selected_brands %}<input type="hidden" name="brand" value="{{ b }}">{% endfor %}
                         {% for f in selected_flags %}<input type="hidden" name="flag" value="{{ f }}">{% endfor %}
-                        {% if min_price %}<input type="hidden" name="min_price" value="{{ min_price }}">{% endif %}
-                        {% if max_price %}<input type="hidden" name="max_price" value="{{ max_price }}">{% endif %}
+                        <input type="hidden" name="min_price" value="{{ min_price }}">
+                        <input type="hidden" name="max_price" value="{{ max_price }}">
                         {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
 
                         <label for="sort-select" class="text-[12px] font-semibold text-gray-700 whitespace-nowrap">Sort By :</label>

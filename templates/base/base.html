@@ -10,9 +10,7 @@
     <meta name="description" content="{{ site.meta_description|default:site.tagline|default:'An e-commerce platform dedicated to providing safe and reliable food to every home.' }}">
     {% endblock %}
 
-    {% if site.favicon %}
-    <link rel="icon" href="{{ site.favicon.url }}" type="image/png">
-    {% endif %}
+    <link rel="icon" href="{% static 'images/goriber-bazar-mark.png' %}" type="image/png">
 
     <!-- Google Fonts: Open Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -76,6 +74,13 @@
     {% include 'base/navbar.html' %}
 
     <!-- Main Page Content -->
+    {% if messages %}
+    <div class="max-w-6xl mx-auto w-full px-4 pt-4 space-y-2" role="status">
+        {% for message in messages %}
+        <p class="rounded border px-4 py-3 {% if message.tags == 'error' %}border-red-200 bg-red-50 text-red-700{% else %}border-green-200 bg-green-50 text-green-700{% endif %}">{{ message }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
     <main class="flex-1">
         {% block content %}{% endblock %}
     </main>

@@ -57,18 +57,16 @@
             </div>
         </div>
 
-        <button
-            type="button"
-            data-add-to-cart
-            data-id="{{ product.id }}"
-            data-name="{{ product.name|escapejs }}"
-            data-price="{{ product.price }}"
-            data-image="{% if product.image %}{{ product.image.url }}{% else %}{{ product.image_url|default:'' }}{% endif %}"
-            data-url="{{ product.get_absolute_url|default:'#' }}"
-            class="w-full mt-3 py-1.5 px-3 bg-white border border-brand text-brand hover:bg-brand hover:text-white rounded-[4px] text-[12px] font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer"
-        >
-            <i class="fa-solid fa-cart-shopping text-[11px]"></i>
-            <span>Add To Cart</span>
-        </button>
+        <form method="post" action="{% url 'cart:add_to_cart' product.id %}" data-cart-add class="mt-3">
+            {% csrf_token %}
+            <button
+                type="submit"
+                {% if not product.stock %}disabled{% endif %}
+                class="w-full py-1.5 px-3 bg-white border border-brand text-brand hover:bg-brand hover:text-white rounded-[4px] text-[12px] font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+                <i class="fa-solid fa-cart-shopping text-[11px]"></i>
+                <span>{% if product.stock %}Add To Cart{% else %}Out of Stock{% endif %}</span>
+            </button>
+        </form>
     </div>
 </article>

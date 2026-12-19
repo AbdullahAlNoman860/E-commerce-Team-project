@@ -45,7 +45,7 @@
                 <div class="w-full h-[200px] lg:h-[330px] rounded-lg bg-navdark text-white flex flex-col items-center justify-center p-6 text-center">
                     <span class="text-brand font-bold text-sm uppercase tracking-wider">Season Special</span>
                     <p class="text-xl font-bold mt-1">Pre-Order Fresh Harvest</p>
-                    <a href="{% url 'category_list' %}" class="mt-4 px-5 py-2 bg-brand rounded text-xs font-bold hover:bg-brandHover transition">Shop Now</a>
+                    <a href="{% url 'catalog:category_list' %}" class="mt-4 px-5 py-2 bg-brand rounded text-xs font-bold hover:bg-brandHover transition">Shop Now</a>
                 </div>
                 {% endif %}
             </div>
@@ -148,18 +148,17 @@
                     {% endif %}
 
                     <div class="mt-3 flex flex-wrap items-center gap-2">
-                        <button
-                            type="button"
-                            data-add-to-cart
-                            data-id="{{ product.id }}"
-                            data-name="{{ product.name|escapejs }}"
-                            data-price="{{ product.price }}"
-                            data-image="{% if product.image %}{{ product.image.url }}{% else %}{{ product.image_url|default:'' }}{% endif %}"
-                            data-url="{{ product.get_absolute_url|default:'#' }}"
-                            class="px-3 py-1.5 border border-brand text-brand hover:bg-brand hover:text-white rounded-[4px] text-[12px] font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
-                        >
-                            <i class="fa-solid fa-cart-shopping text-[11px]"></i> Add To Cart
-                        </button>
+                        <form method="post" action="{% url 'cart:add_to_cart' product.id %}" data-cart-add>
+                            {% csrf_token %}
+                            <button
+                                type="submit"
+                                {% if not product.stock %}disabled{% endif %}
+                                class="px-3 py-1.5 border border-brand text-brand hover:bg-brand hover:text-white rounded-[4px] text-[12px] font-semibold inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                <i class="fa-solid fa-cart-shopping text-[11px]"></i>
+                                {% if product.stock %}Add To Cart{% else %}Out of Stock{% endif %}
+                            </button>
+                        </form>
                         <a href="{{ product.get_absolute_url|default:'#' }}" class="px-3.5 py-1.5 bg-brand hover:bg-brandHover text-white rounded-[4px] text-[12px] font-semibold inline-flex items-center gap-1.5 transition">
                             <i class="fa-solid fa-bag-shopping text-[11px]"></i> Buy now
                         </a>
