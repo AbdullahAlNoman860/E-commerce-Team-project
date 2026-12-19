@@ -1,0 +1,193 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Sign Up — {{ site.name|default:"GORIBER BAZAR" }}{% endblock %}
+
+{% block body_class %}bg-pagebg{% endblock %}
+
+{% block content %}
+<section class="py-10 sm:py-16 px-4">
+    <div class="max-w-[540px] mx-auto bg-white border border-cardborder rounded-2xl shadow-sm p-6 sm:p-10">
+
+        <!-- Header -->
+        <div class="flex flex-col items-center text-center mb-7">
+            <div class="w-12 h-12 rounded-xl bg-brand/10 text-brand flex items-center justify-center mb-3">
+                <i class="fa-solid fa-user-plus text-xl"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-[#222222] tracking-tight">Create Account</h1>
+            <p class="text-[13px] text-gray-500 mt-1">Join {{ site.name|default:"GORIBER BAZAR" }} to start shopping faster</p>
+        </div>
+
+        <!-- Django Messages & Form Errors -->
+        {% if messages %}
+            <div class="mb-5 space-y-2">
+                {% for message in messages %}
+                    <div class="px-4 py-3 rounded-lg text-[13px] border {% if message.tags == 'error' %}bg-red-50 border-red-200 text-red-700{% else %}bg-green-50 border-green-200 text-green-700{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if form.errors %}
+            <div class="mb-5 px-4 py-3 rounded-lg text-[13px] bg-red-50 border border-red-200 text-red-700 space-y-1">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <p><strong>{{ field.label }}:</strong> {{ error }}</p>
+                    {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Register Form -->
+        <form method="POST" action="{% url 'register' %}" class="bg-[#F9FAFB] border border-gray-200/80 rounded-xl p-5 sm:p-6 space-y-4">
+            {% csrf_token %}
+
+            <!-- Full Name -->
+            <div>
+                <label for="reg-name" class="block text-[12px] font-medium text-gray-700 mb-1.5">Full Name</label>
+                <div class="relative">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand text-xs pointer-events-none">
+                        <i class="fa-regular fa-id-card"></i>
+                    </span>
+                    <input
+                        type="text"
+                        id="reg-name"
+                        name="full_name"
+                        value="{{ form.full_name.value|default:'' }}"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
+                        required
+                        class="w-full pl-10 pr-3.5 py-2.5 text-[13px] bg-white border border-cardborder rounded-lg focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 transition"
+                    >
+                </div>
+            </div>
+
+            <!-- Mobile Number & Email -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label for="reg-phone" class="block text-[12px] font-medium text-gray-700 mb-1.5">Mobile Number</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand text-xs pointer-events-none">
+                            <i class="fa-solid fa-phone"></i>
+                        </span>
+                        <input
+                            type="tel"
+                            id="reg-phone"
+                            name="phone"
+                            value="{{ form.phone.value|default:'' }}"
+                            placeholder="01XXXXXXXXX"
+                            autocomplete="tel"
+                            required
+                            class="w-full pl-10 pr-3.5 py-2.5 text-[13px] bg-white border border-cardborder rounded-lg focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 transition"
+                        >
+                    </div>
+                </div>
+
+                <div>
+                    <label for="reg-email" class="block text-[12px] font-medium text-gray-700 mb-1.5">Email Address</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand text-xs pointer-events-none">
+                            <i class="fa-regular fa-envelope"></i>
+                        </span>
+                        <input
+                            type="email"
+                            id="reg-email"
+                            name="email"
+                            value="{{ form.email.value|default:'' }}"
+                            placeholder="you@example.com"
+                            autocomplete="email"
+                            required
+                            class="w-full pl-10 pr-3.5 py-2.5 text-[13px] bg-white border border-cardborder rounded-lg focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 transition"
+                        >
+                    </div>
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div>
+                <label for="reg-password" class="block text-[12px] font-medium text-gray-700 mb-1.5">Password</label>
+                <div class="relative">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand text-xs pointer-events-none">
+                        <i class="fa-solid fa-lock"></i>
+                    </span>
+                    <input
+                        type="password"
+                        id="reg-password"
+                        name="password1"
+                        placeholder="Create a strong password"
+                        autocomplete="new-password"
+                        required
+                        class="w-full pl-10 pr-10 py-2.5 text-[13px] bg-white border border-cardborder rounded-lg focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 transition"
+                    >
+                    <button
+                        type="button"
+                        data-target="reg-password"
+                        aria-label="Show password"
+                        aria-pressed="false"
+                        class="toggle-password absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 p-1 cursor-pointer"
+                    >
+                        <i class="fa-regular fa-eye text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Confirm Password -->
+            <div>
+                <label for="reg-password-confirm" class="block text-[12px] font-medium text-gray-700 mb-1.5">Confirm Password</label>
+                <div class="relative">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand text-xs pointer-events-none">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </span>
+                    <input
+                        type="password"
+                        id="reg-password-confirm"
+                        name="password2"
+                        placeholder="Re-enter your password"
+                        autocomplete="new-password"
+                        required
+                        class="w-full pl-10 pr-10 py-2.5 text-[13px] bg-white border border-cardborder rounded-lg focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 transition"
+                    >
+                    <button
+                        type="button"
+                        data-target="reg-password-confirm"
+                        aria-label="Show confirm password"
+                        aria-pressed="false"
+                        class="toggle-password absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 p-1 cursor-pointer"
+                    >
+                        <i class="fa-regular fa-eye text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Terms -->
+            <label class="flex items-start gap-2 text-[12px] text-gray-600 cursor-pointer select-none pt-1">
+                <input type="checkbox" name="terms" required class="mt-0.5 rounded border-gray-300 accent-brand">
+                <span>I agree to the <a href="#" class="text-brand hover:underline">Terms & Conditions</a> and <a href="#" class="text-brand hover:underline">Privacy Policy</a>.</span>
+            </label>
+
+            <button type="submit" class="w-full py-2.5 bg-brand hover:bg-brandHover text-white font-semibold text-[13px] rounded-lg shadow-2xs transition cursor-pointer flex items-center justify-center gap-2">
+                <span>Create Account & Verify Email</span>
+                <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+        </form>
+
+        <!-- Social Signup & Login Link -->
+        <div class="mt-7 pt-5 border-t border-gray-100 text-center space-y-4">
+            <p class="text-[12px] text-gray-500">Or sign up with</p>
+            <a href="#" aria-label="Sign up with Google" class="inline-flex items-center justify-center gap-2.5 px-5 py-2.5 rounded-lg border border-gray-200 bg-white text-[13px] font-medium text-gray-700 hover:bg-gray-50 shadow-2xs transition">
+                <i class="fa-brands fa-google text-[#DB4437]"></i>
+                <span>Sign up with Google</span>
+            </a>
+            <p class="text-[13px] text-gray-600">
+                Already have an account?
+                <a href="{% url 'login' %}" class="text-brand font-semibold hover:underline">Sign in</a>
+            </p>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

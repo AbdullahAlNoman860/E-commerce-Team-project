@@ -7,21 +7,7 @@
 
 {% block content %}
 <section class="py-10 sm:py-14 px-4">
-    <div>
-    <header class="bg-white border-b border-cardborder">
-        <div class="max-w-7xl mx-auto px-4 py-3.5 flex items-center justify-between">
-            <a href="{% url 'home' %}" class="flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-lg bg-brand text-white flex items-center justify-center font-bold">
-                    <i class="fa-solid fa-bag-shopping text-sm"></i>
-                </span>
-                <span class="text-base font-extrabold tracking-tight text-gray-900">GORIBER BAZAR</span>
-            </a>
-            <a href="{% url 'home' %}" class="text-xs font-medium text-gray-600 hover:text-brand transition">
-                <i class="fa-solid fa-arrow-left mr-1"></i> Back to Store
-            </a>
-        </div>
-    </header>
-
+    
     <main class="py-10 sm:py-16 px-4">
         <div class="max-w-[460px] mx-auto bg-white border border-cardborder rounded-2xl shadow-sm p-6 sm:p-10">
             <div class="flex flex-col items-center text-center mb-7">
@@ -101,7 +87,7 @@
                         <input type="checkbox" name="remember_me" class="rounded border-gray-300 accent-brand">
                         <span>Remember me</span>
                     </label>
-                    <a href="#" class="text-brand font-medium hover:underline">Forgotten password?</a>
+                    <a href="{% url 'forgot_password' %}" class="text-brand font-medium hover:underline">Forgotten password?</a>
                 </div>
 
                 <button type="submit" class="w-full py-2.5 bg-brand hover:bg-brandHover text-white font-semibold text-[13px] rounded-lg shadow-2xs transition cursor-pointer">
@@ -117,15 +103,11 @@
                 </a>
                 <p class="text-[13px] text-gray-600">
                     Don't have an account?
-                    <a href="index.html" class="text-brand font-semibold hover:underline">Create an account</a>
+                    <a href="{% url 'register' %}" class="text-brand font-semibold hover:underline">Create an account</a>
                 </p>
             </div>
         </div>
     </main>
 
-    <footer class="bg-white border-t border-cardborder py-4 text-center text-xs text-gray-500">
-        &copy; 2026 GORIBER BAZAR. All rights reserved.
-    </footer>
-</div>
 </section>
 {% endblock %}
