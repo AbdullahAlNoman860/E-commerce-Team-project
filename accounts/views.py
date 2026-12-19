@@ -7,9 +7,17 @@ from django.core.mail import send_mail
 from django.core.exceptions import ValidationError
 from django.contrib import messages
 
-from django.contrib.auth import ( authenticate, login as auth_login, logout as auth_logout, get_user_model, update_session_auth_hash, )
+from django.contrib.auth import (
+    authenticate,
+    login as auth_login,
+    logout as auth_logout,
+    get_user_model,
+    update_session_auth_hash,
+)
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.hashers import make_password, check_password
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from django.shortcuts import render, redirect
 from django.utils import timezone
@@ -20,22 +28,371 @@ from .models import Profile, OTP
 User = get_user_model()
 
 
-# Login page
+# ====================================
+# OTP HELPER FUNCTIONS
+# ====================================
+
+def generate_otp():
+    return str(secrets.randbelow(900000) + 100000)
+
+
+def create_and_send_otp(user, purpose):
+
+    otp_code = generate_otp()
+
+    # Invalidate previous OTPs
+    OTP.objects.filter(
+        user=user,
+        purpose=purpose,
+        is_used=False
+    ).update(is_used=True)
+
+    # Save hashed OTP
+    otp = OTP.objects.create(
+        user=user,
+        code=make_password(otp_code),
+        purpose=purpose,
+        expires_at=timezone.now() + timedelta(minutes=5)
+    )
+
+    if purpose == "email_verification":
+        subject = "GORIBER BAZAR - Email Verification"
+        heading = "Verify your email address"
+    else:
+        subject = "GORIBER BAZAR - Password Reset"
+        heading = "Reset your password"
+
+    message = f"""
+Hello {user.username},
+
+{heading}
+
+Your OTP is: {otp_code}
+
+This OTP expires in 5 minutes.
+
+Please do not share this code with anyone.
+
+Thank you,
+GORIBER BAZAR
+"""
+
+    try:
+        send_mail(
+            subject,
+            message,
+            settings.DEFAULT_FROM_EMAIL,
+            [user.email],
+            fail_silently=False,
+        )
+
+    except Exception:
+        otp.delete()
+        raise
+
+    return otp
+
+
+def verify_otp(user, entered_code, purpose):
+
+    otp = OTP.objects.filter(
+        user=user,
+        purpose=purpose,
+        is_used=False
+    ).order_by("-created_at").first()
+
+    if not otp:
+        return False, "OTP not found. Please request a new one."
+
+    if otp.is_expired():
+        otp.is_used = True
+        otp.save(update_fields=["is_used"])
+
+        return False, "OTP expired. Please request a new one."
+
+    if otp.attempts >= 5:
+        otp.is_used = True
+        otp.save(update_fields=["is_used"])
+
+        return False, "Too many attempts. Please request a new OTP."
+
+    if not check_password(entered_code, otp.code):
+
+        otp.attempts += 1
+        otp.save(update_fields=["attempts"])
+
+        return False, "Incorrect OTP. Please try again."
+
+    otp.is_used = True
+    otp.save(update_fields=["is_used"])
+
+    return True, "OTP verified successfully."
+
+
+# ====================================
+# LOGIN PAGE
+# ====================================
+
 def login(request):
+
+    if request.user.is_authenticated:
+        return redirect("home")
+
+    if request.method == "POST":
+
+        username_or_email = request.POST.get("username", "").strip()
+        password = request.POST.get("password", "")
+
+        if not username_or_email or not password:
+            messages.error(
+                request,
+                "Please enter your username/email and password."
+            )
+            return redirect("login")
+
+        user_by_email = User.objects.filter(
+            email__iexact=username_or_email
+        ).first()
+
+        if user_by_email:
+            username = user_by_email.username
+        else:
+            username = username_or_email
+
+        user = authenticate(
+            request,
+            username=username,
+            password=password
+        )
+
+        if user is not None:
+
+            auth_login(request, user)
+
+            messages.success(
+                request,
+                f"Welcome back, {user.username}!"
+            )
+
+            next_url = request.POST.get("next") or request.GET.get("next")
+
+            if next_url and url_has_allowed_host_and_scheme(
+                next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure()
+            ):
+                return redirect(next_url)
+
+            return redirect("home")
+
+        if user_by_email and not user_by_email.is_active:
+            messages.error(
+                request,
+                "Your account is not activated. Please verify your email."
+            )
+        else:
+            messages.error(
+                request,
+                "Invalid username/email or password."
+            )
+
     return render(request, "accounts/login.html")
 
 
-# Signup page
+# ====================================
+# SIGNUP / REGISTRATION
+# ====================================
+
 def signup(request):
+
+    if request.user.is_authenticated:
+        return redirect("home")
+
+    if request.method == "POST":
+
+        username = request.POST.get("username", "").strip()
+        email = request.POST.get("email", "").strip().lower()
+
+        password = request.POST.get("password") or request.POST.get("password1")
+        confirm_password = (
+            request.POST.get("confirm_password")
+            or request.POST.get("password2")
+        )
+
+        if not username or not email or not password or not confirm_password:
+            messages.error(request, "Please fill in all fields.")
+            return redirect("signup")
+
+        if password != confirm_password:
+            messages.error(request, "Passwords do not match.")
+            return redirect("signup")
+
+        if User.objects.filter(username__iexact=username).exists():
+            messages.error(request, "Username already exists.")
+            return redirect("signup")
+
+        if User.objects.filter(email__iexact=email).exists():
+            messages.error(request, "Email already registered.")
+            return redirect("signup")
+
+        user = User(
+            username=username,
+            email=email,
+            is_active=False
+        )
+
+        try:
+            validate_password(password, user=user)
+        except ValidationError as error:
+            for message in error.messages:
+                messages.error(request, message)
+
+            return redirect("signup")
+
+        user.set_password(password)
+        user.save()
+
+        Profile.objects.get_or_create(user=user)
+
+        try:
+            create_and_send_otp(
+                user,
+                "email_verification"
+            )
+
+        except Exception:
+            user.delete()
+
+            messages.error(
+                request,
+                "Unable to send verification email. Please try again."
+            )
+            return redirect("signup")
+
+        request.session["pending_email"] = user.email
+
+        messages.success(
+            request,
+            "Account created! Check your email for the verification OTP."
+        )
+
+        return redirect("email_v")
+
     return render(request, "accounts/signup.html")
 
 
-# Email verification OTP page
+# ====================================
+# EMAIL VERIFICATION
+# ====================================
+
 def email_v(request):
+
+    email = request.session.get("pending_email")
+
+    if not email:
+        messages.error(
+            request,
+            "Please register first."
+        )
+        return redirect("signup")
+
+    user = User.objects.filter(email__iexact=email).first()
+
+    if not user:
+        request.session.pop("pending_email", None)
+        return redirect("signup")
+
+    if user.is_active:
+        request.session.pop("pending_email", None)
+        messages.info(request, "Your email is already verified.")
+        return redirect("login")
+
+    if request.method == "POST":
+
+        entered_code = request.POST.get("otp", "").strip()
+
+        if not entered_code:
+            messages.error(request, "Please enter your OTP.")
+            return redirect("email_v")
+
+        success, message = verify_otp(
+            user,
+            entered_code,
+            "email_verification"
+        )
+
+        if success:
+
+            user.is_active = True
+            user.save(update_fields=["is_active"])
+
+            request.session.pop("pending_email", None)
+
+            messages.success(
+                request,
+                "Email verified successfully! You can now log in."
+            )
+
+            return redirect("login")
+
+        messages.error(request, message)
+
     return render(request, "accounts/email_otp.html")
 
 
-# User profile page
+# ====================================
+# RESEND EMAIL VERIFICATION OTP
+# ====================================
+
+def resend_otp(request):
+
+    if request.method != "POST":
+        return redirect("email_v")
+
+    email = request.session.get("pending_email")
+
+    if not email:
+        messages.error(request, "Please register first.")
+        return redirect("signup")
+
+    user = User.objects.filter(email__iexact=email).first()
+
+    if not user or user.is_active:
+        messages.error(request, "Account not found or already verified.")
+        return redirect("login")
+
+    try:
+        create_and_send_otp(
+            user,
+            "email_verification"
+        )
+
+        messages.success(request, "A new OTP has been sent to your email.")
+
+    except Exception:
+        messages.error(request, "Unable to send OTP. Please try again.")
+
+    return redirect("email_v")
+
+
+# ====================================
+# LOGOUT
+# ====================================
+
+@login_required
+def logout(request):
+
+    auth_logout(request)
+
+    messages.success(request, "You have been logged out successfully.")
+
+    return redirect("login")
+
+
+# ====================================
+# USER PROFILE
+# ====================================
+
 @login_required
 def profile(request):
 
@@ -54,26 +411,230 @@ def profile(request):
 
         profile.save()
 
-        messages.success(request, "Profile updated successfully!")
+        messages.success(
+            request,
+            "Profile updated successfully!"
+        )
 
         return redirect("profile")
 
-    # Get only the logged-in user's orders
-    orders = request.user.orders.prefetch_related("items__product").all()
+    orders = request.user.orders.prefetch_related(
+        "items__product"
+    ).all()
 
-    return render(request, "accounts/profile.html", {"profile": profile,"orders": orders,})
+    return render(
+        request,
+        "accounts/profile.html",
+        {
+            "profile": profile,
+            "orders": orders,
+        }
+    )
 
 
-# Forgot password page
+# ====================================
+# FORGOT PASSWORD
+# ====================================
+
 def forgot_pass(request):
+
+    if request.user.is_authenticated:
+        return redirect("home")
+
+    if request.method == "POST":
+
+        email = request.POST.get("email", "").strip().lower()
+
+        if not email:
+            messages.error(request, "Please enter your email.")
+            return redirect("forgot_pass")
+
+        user = User.objects.filter(email__iexact=email).first()
+
+        if user and user.is_active:
+
+            try:
+                create_and_send_otp(
+                    user,
+                    "password_reset"
+                )
+
+                request.session["reset_user_id"] = user.pk
+                request.session["reset_otp_verified"] = False
+
+            except Exception:
+                messages.error(
+                    request,
+                    "Unable to send OTP. Please try again."
+                )
+                return redirect("forgot_pass")
+
+        messages.success(
+            request,
+            "If an active account exists with that email, "
+            "a password reset OTP has been sent."
+        )
+
+        return redirect("resetotp")
+
     return render(request, "accounts/forgot_pass.html")
 
 
-# Reset password page
-def resetpass(request):
-    return render(request, "accounts/reset_pass.html")
+# ====================================
+# PASSWORD RESET OTP VERIFICATION
+# ====================================
 
-
-# Password reset OTP page
 def resetotp(request):
-    return render(request, "accounts/veriify-reset_otp.html")
+
+    user_id = request.session.get("reset_user_id")
+
+    if not user_id:
+        messages.error(request, "Please request a password reset first.")
+        return redirect("forgot_pass")
+
+    user = User.objects.filter(pk=user_id).first()
+
+    if not user or not user.is_active:
+        request.session.pop("reset_user_id", None)
+        return redirect("forgot_pass")
+
+    if request.method == "POST":
+
+        entered_code = request.POST.get("otp", "").strip()
+
+        if not entered_code:
+            messages.error(request, "Please enter your OTP.")
+            return redirect("resetotp")
+
+        success, message = verify_otp(
+            user,
+            entered_code,
+            "password_reset"
+        )
+
+        if success:
+
+            request.session["reset_otp_verified"] = True
+
+            messages.success(
+                request,
+                "OTP verified! You can now reset your password."
+            )
+
+            return redirect("resetpass")
+
+        messages.error(request, message)
+
+    return render(
+        request,
+        "accounts/veriify-reset_otp.html"
+    )
+
+
+# ====================================
+# RESEND PASSWORD RESET OTP
+# ====================================
+
+def resend_reset_otp(request):
+
+    if request.method != "POST":
+        return redirect("resetotp")
+
+    user_id = request.session.get("reset_user_id")
+
+    user = User.objects.filter(pk=user_id).first() if user_id else None
+
+    if not user or not user.is_active:
+        messages.error(request, "Please request a new password reset.")
+        return redirect("forgot_pass")
+
+    try:
+        create_and_send_otp(
+            user,
+            "password_reset"
+        )
+
+        request.session["reset_otp_verified"] = False
+
+        messages.success(request, "A new password reset OTP has been sent.")
+
+    except Exception:
+        messages.error(request, "Unable to send OTP. Please try again.")
+
+    return redirect("resetotp")
+
+
+# ====================================
+# RESET PASSWORD
+# ====================================
+
+def resetpass(request):
+
+    user_id = request.session.get("reset_user_id")
+
+    verified = request.session.get("reset_otp_verified")
+
+    if not user_id or not verified:
+        messages.error(
+            request,
+            "Please verify your password reset OTP first."
+        )
+        return redirect("forgot_pass")
+
+    user = User.objects.filter(pk=user_id).first()
+
+    if not user:
+        request.session.flush()
+        return redirect("forgot_pass")
+
+    if request.method == "POST":
+
+        password = (
+            request.POST.get("new_password")
+            or request.POST.get("password")
+            or request.POST.get("password1")
+        )
+
+        confirm_password = (
+            request.POST.get("confirm_password")
+            or request.POST.get("password2")
+        )
+
+        if not password or not confirm_password:
+            messages.error(request, "Please fill in both password fields.")
+            return redirect("resetpass")
+
+        if password != confirm_password:
+            messages.error(request, "Passwords do not match.")
+            return redirect("resetpass")
+
+        try:
+            validate_password(password, user=user)
+
+        except ValidationError as error:
+            for message in error.messages:
+                messages.error(request, message)
+
+            return redirect("resetpass")
+
+        user.set_password(password)
+        user.save()
+
+        # Invalidate all remaining password reset OTPs
+        OTP.objects.filter(
+            user=user,
+            purpose="password_reset",
+            is_used=False
+        ).update(is_used=True)
+
+        request.session.pop("reset_user_id", None)
+        request.session.pop("reset_otp_verified", None)
+
+        messages.success(
+            request,
+            "Password reset successfully! Please log in."
+        )
+
+        return redirect("login")
+
+    return render(request, "accounts/reset_pass.html")
