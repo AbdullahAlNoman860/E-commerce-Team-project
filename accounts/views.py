@@ -7,13 +7,7 @@ from django.core.mail import send_mail
 from django.core.exceptions import ValidationError
 from django.contrib import messages
 
-from django.contrib.auth import (
-    authenticate,
-    login as auth_login,
-    logout as auth_logout,
-    get_user_model,
-    update_session_auth_hash,
-)
+from django.contrib.auth import ( authenticate, login as auth_login, logout as auth_logout, get_user_model, update_session_auth_hash, )
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.password_validation import validate_password
 
@@ -65,14 +59,9 @@ def profile(request):
         return redirect("profile")
 
     # Get only the logged-in user's orders
-    orders = request.user.orders.prefetch_related(
-        "items__product"
-    ).all()
+    orders = request.user.orders.prefetch_related("items__product").all()
 
-    return render(request, "accounts/profile.html", {
-        "profile": profile,
-        "orders": orders,
-    })
+    return render(request, "accounts/profile.html", {"profile": profile,"orders": orders,})
 
 
 # Forgot password page
