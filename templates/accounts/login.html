@@ -7,7 +7,7 @@
 
 {% block content %}
 <section class="py-10 sm:py-14 px-4">
-    
+
     <main class="py-10 sm:py-16 px-4">
         <div class="max-w-[460px] mx-auto bg-white border border-cardborder rounded-2xl shadow-sm p-6 sm:p-10">
             <div class="flex flex-col items-center text-center mb-7">
@@ -19,9 +19,9 @@
             </div>
 
             {% if messages %}
-                <div class="mb-5 space-y-2">
+                <div class="mb-5 space-y-2" role="alert" aria-live="polite">
                     {% for message in messages %}
-                        <div class="px-4 py-3 rounded-lg text-[13px] border {% if message.tags == 'error' %}bg-red-50 border-red-200 text-red-700{% else %}bg-green-50 border-green-200 text-green-700{% endif %}">
+                        <div class="px-4 py-3 rounded-lg text-[13px] border {% if 'error' in message.tags %}bg-red-50 border-red-200 text-red-700{% else %}bg-green-50 border-green-200 text-green-700{% endif %}">
                             {{ message }}
                         </div>
                     {% endfor %}
@@ -95,12 +95,7 @@
                 </button>
             </form>
 
-            <div class="mt-7 pt-5 border-t border-gray-100 text-center space-y-4">
-                <p class="text-[12px] text-gray-500">Or continue with</p>
-                <a href="#" aria-label="Sign in with Google" class="inline-flex items-center justify-center gap-2.5 px-5 py-2.5 rounded-lg border border-gray-200 bg-white text-[13px] font-medium text-gray-700 hover:bg-gray-50 shadow-2xs transition">
-                    <i class="fa-brands fa-google text-[#DB4437]"></i>
-                    <span>Sign in with Google</span>
-                </a>
+            <div class="mt-7 pt-5 border-t border-gray-100 text-center">
                 <p class="text-[13px] text-gray-600">
                     Don't have an account?
                     <a href="{% url 'register' %}" class="text-brand font-semibold hover:underline">Create an account</a>
@@ -110,4 +105,27 @@
     </main>
 
 </section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".toggle-password").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const input = document.getElementById(button.dataset.target);
+            if (!input) return;
+
+            const showPassword = input.type === "password";
+            input.type = showPassword ? "text" : "password";
+
+            button.setAttribute("aria-pressed", String(showPassword));
+            button.setAttribute("aria-label", showPassword ? "Hide password" : "Show password");
+
+            const icon = button.querySelector("i");
+            if (icon) {
+                icon.classList.toggle("fa-eye", !showPassword);
+                icon.classList.toggle("fa-eye-slash", showPassword);
+            }
+        });
+    });
+});
+</script>
 {% endblock %}

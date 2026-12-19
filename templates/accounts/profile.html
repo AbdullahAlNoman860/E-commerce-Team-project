@@ -50,12 +50,22 @@
             <aside class="overflow-hidden rounded-xl border border-gray-200 bg-white">
                 <div class="p-5">
                     <div class="flex items-center gap-3">
-                        {% if profile.profile_pic %}
-                            <img src="{{ profile.profile_pic.url }}"
+                        {% if profile.profile_picture %}
+                            <img id="sidebar-avatar-img"
+                                 src="{{ profile.profile_picture.url }}"
                                  alt="{{ user.get_full_name|default:user.username }}"
                                  class="h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-gray-200">
+                            <div id="sidebar-avatar-initials"
+                                 class="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-orange-100 text-lg font-semibold text-orange-700">
+                                {{ user.first_name|default:user.username|slice:":1"|upper }}
+                            </div>
                         {% else %}
-                            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-orange-100 text-lg font-semibold text-orange-700">
+                            <img id="sidebar-avatar-img"
+                                 src=""
+                                 alt="{{ user.get_full_name|default:user.username }}"
+                                 class="hidden h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-gray-200">
+                            <div id="sidebar-avatar-initials"
+                                 class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-orange-100 text-lg font-semibold text-orange-700">
                                 {{ user.first_name|default:user.username|slice:":1"|upper }}
                             </div>
                         {% endif %}
@@ -142,27 +152,47 @@
                         {% csrf_token %}
                         <input type="hidden" name="action" value="update_profile">
 
-                        <!-- Profile photo -->
+                        <!-- Profile photo (clickable icon avatar) -->
                         <div class="flex flex-col gap-4 border-b border-gray-100 pb-6 sm:flex-row sm:items-center">
-                            {% if profile.profile_pic %}
-                                <img src="{{ profile.profile_pic.url }}"
-                                     alt="Profile picture"
-                                     class="h-16 w-16 shrink-0 rounded-full object-cover ring-1 ring-gray-200">
-                            {% else %}
-                                <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-orange-100 text-xl font-semibold text-orange-700">
-                                    {{ user.first_name|default:user.username|slice:":1"|upper }}
-                                </div>
-                            {% endif %}
+                            <label for="prof-pic"
+                                   class="group relative inline-flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center rounded-full"
+                                   title="Change profile photo">
+                                {% if profile.profile_picture %}
+                                    <img id="form-avatar-img"
+                                         src="{{ profile.profile_picture.url }}"
+                                         alt="Profile picture"
+                                         class="h-16 w-16 rounded-full object-cover ring-1 ring-gray-200 transition group-hover:brightness-90">
+                                    <div id="form-avatar-initials"
+                                         class="hidden h-16 w-16 items-center justify-center rounded-full bg-orange-100 text-xl font-semibold text-orange-700">
+                                        {{ user.first_name|default:user.username|slice:":1"|upper }}
+                                    </div>
+                                {% else %}
+                                    <img id="form-avatar-img"
+                                         src=""
+                                         alt="Profile picture preview"
+                                         class="hidden h-16 w-16 rounded-full object-cover ring-1 ring-gray-200 transition group-hover:brightness-90">
+                                    <div id="form-avatar-initials"
+                                         class="flex h-16 w-16 items-center justify-center rounded-full bg-orange-100 text-xl font-semibold text-orange-700 transition group-hover:bg-orange-200">
+                                        {{ user.first_name|default:user.username|slice:":1"|upper }}
+                                    </div>
+                                {% endif %}
+
+                                <span class="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-orange-600 text-white ring-2 ring-white transition group-hover:bg-orange-700">
+                                    <i class="fa-solid fa-camera text-xs"></i>
+                                </span>
+                            </label>
+
+                            <input type="file"
+                                   id="prof-pic"
+                                   name="profile_pic"
+                                   accept="image/jpeg,image/png,image/webp"
+                                   class="sr-only">
+
                             <div class="min-w-0">
-                                <label for="prof-pic" class="mb-1.5 block text-sm font-medium text-gray-700">
-                                    Profile photo
-                                </label>
-                                <input type="file"
-                                       id="prof-pic"
-                                       name="profile_pic"
-                                       accept="image/*"
-                                       class="block w-full text-sm text-gray-500 file:mr-4 file:rounded-lg file:border-0 file:bg-orange-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-orange-700 hover:file:bg-orange-100">
-                                <p class="mt-1 text-xs text-gray-400">JPG, PNG, or WebP.</p>
+                                <p class="text-sm font-medium text-gray-800">Profile photo</p>
+                                <p id="prof-pic-name" class="mt-0.5 truncate text-xs text-gray-500">
+                                    Click the photo to upload (JPG, PNG, or WebP)
+                                </p>
                             </div>
                         </div>
 
@@ -302,7 +332,7 @@
                         <p class="mt-1 text-sm text-gray-500">Choose a password you don't use on other websites.</p>
                     </div>
 
-                    <form method="POST" action="{% url 'profile' %}" class="max-w-xl space-y-5 px-5 py-6 sm:px-7">
+                    <form id="password-change-form" method="POST" action="{% url 'profile' %}" class="max-w-xl space-y-5 px-5 py-6 sm:px-7">
                         {% csrf_token %}
                         <input type="hidden" name="action" value="change_password">
 
@@ -349,6 +379,9 @@
                                     <i class="fa-regular fa-eye"></i>
                                 </button>
                             </div>
+                            <p id="password-mismatch-msg" class="mt-1.5 hidden text-xs text-red-600">
+                                New passwords do not match.
+                            </p>
                         </div>
 
                         <div class="border-t border-gray-100 pt-5">
@@ -367,11 +400,57 @@
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
+    // Profile photo live preview
+    const picInput = document.getElementById("prof-pic");
+    const picName = document.getElementById("prof-pic-name");
+    const formImg = document.getElementById("form-avatar-img");
+    const formInitials = document.getElementById("form-avatar-initials");
+    const sidebarImg = document.getElementById("sidebar-avatar-img");
+    const sidebarInitials = document.getElementById("sidebar-avatar-initials");
+    let currentObjectUrl = null;
+
+    if (picInput) {
+        picInput.addEventListener("change", function () {
+            const file = picInput.files && picInput.files[0];
+            if (!file) return;
+
+            if (currentObjectUrl) {
+                URL.revokeObjectURL(currentObjectUrl);
+            }
+            currentObjectUrl = URL.createObjectURL(file);
+
+            if (formImg) {
+                formImg.src = currentObjectUrl;
+                formImg.classList.remove("hidden");
+            }
+            if (formInitials) {
+                formInitials.classList.add("hidden");
+                formInitials.classList.remove("flex");
+            }
+            if (sidebarImg) {
+                sidebarImg.src = currentObjectUrl;
+                sidebarImg.classList.remove("hidden");
+            }
+            if (sidebarInitials) {
+                sidebarInitials.classList.add("hidden");
+                sidebarInitials.classList.remove("flex");
+            }
+            if (picName) {
+                picName.textContent = file.name + " (click Save changes to keep)";
+            }
+        });
+    }
+
     // Profile navigation tabs
     const tabButtons = document.querySelectorAll(".profile-tab-btn");
     const tabPanels = document.querySelectorAll(".profile-tab-panel");
+    const tabMap = {
+        details: "tab-details",
+        orders: "tab-orders",
+        security: "tab-security"
+    };
 
-    function activateTab(panelId) {
+    function activateTab(panelId, updateUrl) {
         tabPanels.forEach(function (panel) {
             const isActive = panel.id === panelId;
 
@@ -389,13 +468,55 @@ document.addEventListener("DOMContentLoaded", function () {
             button.classList.toggle("font-medium", isActive);
             button.classList.toggle("text-gray-600", !isActive);
         });
+
+        if (updateUrl && history.replaceState) {
+            const key = Object.keys(tabMap).find(function (k) { return tabMap[k] === panelId; });
+            if (key) {
+                const url = new URL(window.location.href);
+                url.searchParams.set("tab", key);
+                history.replaceState(null, "", url.toString());
+            }
+        }
     }
 
     tabButtons.forEach(function (button) {
         button.addEventListener("click", function () {
-            activateTab(button.dataset.tab);
+            activateTab(button.dataset.tab, true);
         });
     });
+
+    const params = new URLSearchParams(window.location.search);
+    const requestedTab = params.get("tab") || window.location.hash.replace("#", "");
+    if (tabMap[requestedTab]) {
+        activateTab(tabMap[requestedTab], false);
+    }
+
+    // Password mismatch hint
+    const passForm = document.getElementById("password-change-form");
+    const pass1 = document.getElementById("new-password1");
+    const pass2 = document.getElementById("new-password2");
+    const mismatchMsg = document.getElementById("password-mismatch-msg");
+
+    function checkMismatch() {
+        if (!pass1 || !pass2 || !mismatchMsg) return false;
+        const mismatch = pass2.value.length > 0 && pass1.value !== pass2.value;
+        mismatchMsg.classList.toggle("hidden", !mismatch);
+        return mismatch;
+    }
+
+    if (pass1 && pass2) {
+        pass1.addEventListener("input", checkMismatch);
+        pass2.addEventListener("input", checkMismatch);
+    }
+
+    if (passForm) {
+        passForm.addEventListener("submit", function (e) {
+            if (checkMismatch()) {
+                e.preventDefault();
+                pass2.focus();
+            }
+        });
+    }
 
     // Show and hide passwords
     document.querySelectorAll(".toggle-password").forEach(function (button) {

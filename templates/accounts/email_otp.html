@@ -1,7 +1,7 @@
 {% extends 'base/base.html' %}
 {% load static %}
 
-{% block title %}Sign Up — {{ site.name|default:"GORIBER BAZAR" }}{% endblock %}
+{% block title %}Verify Email — {{ site.name|default:"GORIBER BAZAR" }}{% endblock %}
 
 {% block body_class %}bg-pagebg{% endblock %}
 
@@ -17,7 +17,7 @@
             <h1 class="text-2xl font-bold text-[#222222] tracking-tight">Verify Your Email</h1>
             <p class="text-[13px] text-gray-500 mt-1.5 leading-relaxed">
                 We sent a 6-digit verification code to<br>
-                <span class="font-semibold text-gray-800">{{ email|default:"your email address" }}</span>
+                <span class="font-semibold text-gray-800 break-all">{{ email|default:"your email address" }}</span>
             </p>
         </div>
 
@@ -48,6 +48,7 @@
                     <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" required aria-label="Digit 5" class="otp-digit w-10 h-12 sm:w-11 sm:h-12 text-center text-lg font-bold text-gray-800 bg-white border border-cardborder rounded-lg focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 transition">
                     <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" required aria-label="Digit 6" class="otp-digit w-10 h-12 sm:w-11 sm:h-12 text-center text-lg font-bold text-gray-800 bg-white border border-cardborder rounded-lg focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 transition">
                 </div>
+                <p class="text-[11px] text-gray-400 text-center mt-2.5">Code expires in 5 minutes.</p>
             </div>
 
             <button type="submit" class="w-full py-2.5 bg-brand hover:bg-brandHover text-white font-semibold text-[13px] rounded-lg shadow-2xs transition cursor-pointer">
@@ -81,4 +82,73 @@
 
     </div>
 </section>
+
+<script>
+    (function () {
+        const inputs = Array.from(document.querySelectorAll('.otp-digit'));
+        const combinedInput = document.getElementById('otp-combined-value');
+        const form = document.getElementById('otp-verify-form');
+
+        function updateCombined() {
+            combinedInput.value = inputs.map(i => i.value.replace(/\D/g, '')).join('');
+        }
+
+        inputs.forEach((input, idx) => {
+            input.addEventListener('input', (e) => {
+                const digits = e.target.value.replace(/\D/g, '');
+                if (digits.length > 1) {
+                    digits.split('').slice(0, inputs.length - idx).forEach((ch, offset) => {
+                        inputs[idx + offset].value = ch;
+                    });
+                    inputs[Math.min(idx + digits.length, inputs.length - 1)].focus();
+                } else {
+                    input.value = digits;
+                    if (digits && idx < inputs.length - 1) {
+                        inputs[idx + 1].focus();
+                    }
+                }
+                updateCombined();
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !input.value && idx > 0) {
+                    inputs[idx - 1].focus();
+                }
+            });
+
+            input.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const pasted = (e.clipboardData || window.clipboardData)
+                    .getData('text')
+                    .replace(/\D/g, '')
+                    .slice(0, inputs.length);
+                if (!pasted) return;
+                pasted.split('').forEach((ch, i) => {
+                    inputs[i].value = ch;
+                });
+                inputs[Math.min(pasted.length, inputs.length) - 1].focus();
+                updateCombined();
+            });
+        });
+
+        form.addEventListener('submit', updateCombined);
+        if (inputs.length) inputs[0].focus();
+
+        // Resend countdown timer
+        const resendBtn = document.getElementById('resend-otp-btn');
+        const timerSpan = document.getElementById('resend-timer');
+        let timeLeft = 60;
+
+        const countdown = setInterval(() => {
+            timeLeft -= 1;
+            if (timeLeft <= 0) {
+                clearInterval(countdown);
+                resendBtn.disabled = false;
+                resendBtn.textContent = 'Resend code';
+            } else if (timerSpan) {
+                timerSpan.textContent = timeLeft;
+            }
+        }, 1000);
+    })();
+</script>
 {% endblock %}
