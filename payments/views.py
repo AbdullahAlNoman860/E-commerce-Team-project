@@ -3,7 +3,7 @@ from django.shortcuts import render
 # Create your views here.
 
 from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse, request
+from django.http import JsonResponse
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.decorators.http import require_POST, require_GET
@@ -15,7 +15,7 @@ from .services import verify_payment
 
 @login_required
 @require_POST
-def start_payment(requesst, order_id):
+def start_payment(request, order_id):
 
     city = request.POST.get("city", "").strip()
     post_code = request.POST.get("post_code", "").strip()
@@ -75,7 +75,7 @@ def payment_return(request):
         }, status=400)
 
     result = verify_payment(
-        trransaction_id=transaction_id,
+        transaction_id=transaction_id,
         expected_amount=payment.amount
     )
 

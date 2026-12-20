@@ -43,7 +43,7 @@ def start_order_payment(
             }
 
 
-        if order.payment_method.lower() != "shurjopay":
+        if order.payment_method.lower() not in ["online", "shurjopay"]:
             return {
                 "success": False,
                 "message": "Invalid payment method"
@@ -57,22 +57,37 @@ def start_order_payment(
             }
 
 
-        if Payment.objects.filter(
-            order=order,
-            status=Order.PaymentStatus.UNPAID
-        ).exists():
-            return {
-                "success": False,
-                "message": "A payment attempt already exists for this order"
-            }
+        existing = list(Payment.objects.filter(order=order))
+
+        if existing:
+
+            payment = existing[0]
+
+            if (
+                len(existing) != 1
+                or payment.method != "online"
+                or payment.transaction_id
+                or payment.status != Order.PaymentStatus.UNPAID
+                or payment.amount != order.total
+            ):
+                return {
+                    "success": False,
+                    "message": "A payment attempt already exists"
+                }
+
+            payment.method = "shurjopay"
+            payment.save(update_fields=["method"])
+
+        else:
+
+            payment = Payment.objects.create(
+                order=order,
+                method="shurjopay",
+                amount=order.total,
+                status=Order.PaymentStatus.UNPAID
+            )
 
 
-        payment = Payment.objects.create(
-            order=order,
-            method="shurjopay",
-            amount=order.total,
-            status=Order.PaymentStatus.UNPAID,
-        )
 
     result = create_payment(
         order_id=order.order_number,
@@ -118,7 +133,7 @@ def update_payment_status(payment,result):
         ):
             return{
                 "success": False,
-                "status": "Payment information mismatch"
+                "message": "Payment information mismatch"
             }
 
         if payment.status == Order.PaymentStatus.PAID:
@@ -142,7 +157,7 @@ def update_payment_status(payment,result):
 
             if (
                 order.payment_status != Order.PaymentStatus.PAID
-                and not Payment.objects.filder(
+                and not Payment.objects.filter(
                     order=order,
                     status=Order.PaymentStatus.UNPAID
                 ).exists()

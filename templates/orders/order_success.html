@@ -51,7 +51,29 @@
 
             {% if payment_pending %}
                 <div class="mx-6 mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 sm:mx-10">
-                    Online payment is not configured yet. No payment has been taken, and this order is not marked as paid.
+                    <form method="POST"
+      action="{% url 'payments:start_payment' order.id %}">
+
+    {% csrf_token %}
+
+    <input type="text"
+           name="city"
+           placeholder="City"
+           class="border rounded p-2"
+           required>
+
+    <input type="text"
+           name="post_code"
+           placeholder="Postcode"
+           class="border rounded p-2"
+           required>
+
+    <button type="submit"
+            class="bg-green-600 text-white px-6 py-3 rounded-lg">
+        Pay ৳{{ order.total }}
+    </button>
+
+</form>
                 </div>
             {% endif %}
 
