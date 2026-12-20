@@ -2,35 +2,91 @@
 {% load static %}
 
 {% block title %}My Account | {{ site.name|default:"GORIBER BAZAR" }}{% endblock %}
-{% block body_class %}bg-[#f7f7f5]{% endblock %}
+{% block body_class %}bg-[#ffffff]{% endblock %}
 
 {% block content %}
-<section class="min-h-screen px-4 py-8 sm:py-12">
-    <div class="mx-auto max-w-6xl">
+<style>
+    /* Exact cyan-to-purple decorative banner matching the screenshot */
+    .gb-hero-banner {
+        background: linear-gradient(115deg, #27c5f5 0%, #3a8dff 38%, #6d5dfc 72%, #b026ff 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    .gb-hero-banner::before {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 54px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        transform: rotate(-38deg);
+        top: 28px;
+        left: 22%;
+        pointer-events: none;
+    }
+    .gb-hero-banner::after {
+        content: "";
+        position: absolute;
+        width: 280px;
+        height: 76px;
+        border-radius: 999px;
+        background: rgba(255, 0, 255, 0.22);
+        transform: rotate(-38deg);
+        bottom: -8px;
+        right: 8%;
+        pointer-events: none;
+    }
 
-        <!-- Page heading -->
-        <div class="mb-8 border-b border-gray-200 pb-6">
-            <p class="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-orange-600">
-                Your account
-            </p>
-            <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                    <h1 class="text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
-                        Hello, {{ user.first_name|default:user.username }}
-                    </h1>
-                    <p class="mt-1 text-sm text-gray-500">
-                        Manage your details, orders and account security.
-                    </p>
-                </div>
-                <p class="text-xs text-gray-400">
-                    Member since {{ user.date_joined|date:"F Y" }}
-                </p>
-            </div>
-        </div>
+    /* Pastel gradient stat cards with zoom hover effect */
+    .gb-stat-card {
+        transition: transform 0.22s ease, box-shadow 0.22s ease;
+        border: 1px solid rgba(229, 231, 235, 0.75);
+    }
+    .gb-stat-card:hover {
+        transform: translateY(-3px) scale(1.025);
+        box-shadow: 0 14px 26px -10px rgba(15, 23, 42, 0.12);
+    }
+    .gb-stat-card .gb-icon-wrap {
+        transition: transform 0.22s ease;
+    }
+    .gb-stat-card:hover .gb-icon-wrap {
+        transform: scale(1.08);
+    }
+
+    .gb-card-1 { background: linear-gradient(135deg, #f3f7ff 0%, #e9eeff 60%, #f5f0ff 100%); }
+    .gb-card-2 { background: linear-gradient(135deg, #fffdf5 0%, #fff6e5 55%, #fef2f2 100%); }
+    .gb-card-3 { background: linear-gradient(135deg, #f4fff9 0%, #eafaf3 55%, #f0f4ff 100%); }
+    .gb-card-4 { background: linear-gradient(135deg, #f0f9ff 0%, #f5f3ff 60%, #fdf2f8 100%); }
+    .gb-card-5 { background: linear-gradient(135deg, #f5faff 0%, #fdf2f8 60%, #f5f0ff 100%); }
+
+    /* Sidebar nav active & hover transitions (no horizontal scrollbars) */
+    .gb-nav-btn {
+        transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+    .gb-nav-btn:hover:not(.is-active) {
+        background-color: #f3f4f6;
+        color: #111827;
+        transform: translateX(3px);
+    }
+    .gb-nav-btn.is-active {
+        background-color: #2d2d2d;
+        color: #ffffff;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    }
+    .gb-nav-btn .active-arrow {
+        display: none;
+    }
+    .gb-nav-btn.is-active .active-arrow {
+        display: inline-flex;
+    }
+</style>
+
+<section class="min-h-screen px-4 pb-16 pt-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-[1260px]">
 
         <!-- Django messages -->
         {% if messages %}
-            <div class="mb-6 space-y-2">
+            <div class="mb-4 space-y-2">
                 {% for message in messages %}
                     <div class="rounded-lg border px-4 py-3 text-sm
                         {% if message.tags == 'error' %}
@@ -44,115 +100,429 @@
             </div>
         {% endif %}
 
-        <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
+        <!-- Top Gradient Banner -->
+        <div class="gb-hero-banner h-[155px] w-full rounded-xl shadow-sm sm:h-[180px]"></div>
 
-            <!-- Account navigation -->
-            <aside class="overflow-hidden rounded-xl border border-gray-200 bg-white">
-                <div class="p-5">
-                    <div class="flex items-center gap-3">
+        <!-- Overlapping Layout Grid -->
+        <div class="relative z-10 -mt-[110px] grid grid-cols-1 items-start gap-6 lg:grid-cols-[270px_minmax(0,1fr)]">
+
+            <!-- Left Sidebar (Wishlist, Promo/Coupon & Address tab removed, no horizontal scrollbar) -->
+            <aside class="min-w-0 overflow-hidden rounded-xl bg-white shadow-[0_10px_30px_rgba(0,0,0,0.08)] ring-1 ring-gray-100">
+                <div class="bg-[#2d2d2d] px-6 py-6 text-white">
+                    <div class="flex items-center gap-3.5">
                         {% if profile.profile_picture %}
                             <img id="sidebar-avatar-img"
                                  src="{{ profile.profile_picture.url }}"
                                  alt="{{ user.get_full_name|default:user.username }}"
-                                 class="h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-gray-200">
+                                 class="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-white/20">
                             <div id="sidebar-avatar-initials"
-                                 class="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-orange-100 text-lg font-semibold text-orange-700">
+                                 class="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-orange-500 text-base font-bold text-white">
                                 {{ user.first_name|default:user.username|slice:":1"|upper }}
                             </div>
                         {% else %}
                             <img id="sidebar-avatar-img"
                                  src=""
                                  alt="{{ user.get_full_name|default:user.username }}"
-                                 class="hidden h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-gray-200">
+                                 class="hidden h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-white/20">
                             <div id="sidebar-avatar-initials"
-                                 class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-orange-100 text-lg font-semibold text-orange-700">
+                                 class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-orange-500 text-base font-bold text-white">
                                 {{ user.first_name|default:user.username|slice:":1"|upper }}
                             </div>
                         {% endif %}
                         <div class="min-w-0">
-                            <p class="truncate text-sm font-semibold text-gray-900">
-                                {{ user.get_full_name|default:user.username }}
+                            <p class="truncate text-[16px] font-bold uppercase tracking-wide">
+                                {{ user.get_full_name|default:user.username }}..
                             </p>
-                            <p class="truncate text-xs text-gray-500">
+                            <p class="mt-0.5 truncate text-xs text-gray-300">
                                 {{ user.email|default:"Add an email address" }}
                             </p>
                         </div>
                     </div>
-
-                    <div class="mt-5 border-t border-gray-100 pt-4">
-                        <p class="mb-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                            Account menu
-                        </p>
-
-                        <nav class="flex gap-2 overflow-x-auto lg:flex-col" aria-label="Account navigation" role="tablist">
-                            <button type="button"
-                                    id="details-tab"
-                                    data-tab="tab-details"
-                                    role="tab"
-                                    aria-controls="tab-details"
-                                    aria-selected="true"
-                                    class="profile-tab-btn flex shrink-0 items-center gap-3 rounded-lg bg-orange-50 px-3 py-3 text-left text-sm font-medium text-orange-700 transition hover:bg-orange-100">
-                                <i class="fa-regular fa-user w-4 text-center"></i>
-                                <span>Profile details</span>
-                            </button>
-
-                            <button type="button"
-                                    id="orders-tab"
-                                    data-tab="tab-orders"
-                                    role="tab"
-                                    aria-controls="tab-orders"
-                                    aria-selected="false"
-                                    class="profile-tab-btn flex shrink-0 items-center gap-3 rounded-lg px-3 py-3 text-left text-sm text-gray-600 transition hover:bg-gray-50 hover:text-gray-900">
-                                <i class="fa-solid fa-box-open w-4 text-center"></i>
-                                <span>My orders</span>
-                            </button>
-
-                            <button type="button"
-                                    id="security-tab"
-                                    data-tab="tab-security"
-                                    role="tab"
-                                    aria-controls="tab-security"
-                                    aria-selected="false"
-                                    class="profile-tab-btn flex shrink-0 items-center gap-3 rounded-lg px-3 py-3 text-left text-sm text-gray-600 transition hover:bg-gray-50 hover:text-gray-900">
-                                <i class="fa-solid fa-lock w-4 text-center"></i>
-                                <span>Password & security</span>
-                            </button>
-                        </nav>
-                    </div>
                 </div>
 
-                <div class="border-t border-gray-100 bg-gray-50/70 p-4">
-                    <a href="{% url 'logout' %}"
-                       class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50">
-                        <i class="fa-solid fa-arrow-right-from-bracket w-4 text-center"></i>
-                        Sign out
-                    </a>
+                <div class="p-4">
+                    <nav class="flex flex-col gap-1 overflow-x-hidden" aria-label="Account navigation" role="tablist">
+                        <button type="button"
+                                id="dashboard-tab"
+                                data-tab="tab-dashboard"
+                                role="tab"
+                                aria-controls="tab-dashboard"
+                                aria-selected="true"
+                                class="profile-tab-btn gb-nav-btn is-active flex w-full items-center justify-between rounded-lg px-4 py-3 text-left text-[14px] font-medium">
+                            <span class="flex min-w-0 items-center gap-3.5">
+                                <i class="fa-solid fa-table-cells-large w-4 shrink-0 text-center text-[15px]"></i>
+                                <span class="truncate">Dashboard</span>
+                            </span>
+                            <i class="active-arrow fa-solid fa-arrow-right shrink-0 text-xs"></i>
+                        </button>
+
+                        <button type="button"
+                                id="orders-tab"
+                                data-tab="tab-orders"
+                                role="tab"
+                                aria-controls="tab-orders"
+                                aria-selected="false"
+                                class="profile-tab-btn gb-nav-btn flex w-full items-center justify-between rounded-lg px-4 py-3 text-left text-[14px] font-medium text-gray-600">
+                            <span class="flex min-w-0 items-center gap-3.5">
+                                <i class="fa-solid fa-cart-shopping w-4 shrink-0 text-center text-[15px]"></i>
+                                <span class="truncate">My orders</span>
+                            </span>
+                            <i class="active-arrow fa-solid fa-arrow-right shrink-0 text-xs"></i>
+                        </button>
+
+                        <button type="button"
+                                id="payments-tab"
+                                data-tab="tab-payments"
+                                role="tab"
+                                aria-controls="tab-payments"
+                                aria-selected="false"
+                                class="profile-tab-btn gb-nav-btn flex w-full items-center justify-between rounded-lg px-4 py-3 text-left text-[14px] font-medium text-gray-600">
+                            <span class="flex min-w-0 items-center gap-3.5">
+                                <i class="fa-regular fa-credit-card w-4 shrink-0 text-center text-[15px]"></i>
+                                <span class="truncate">Payments</span>
+                            </span>
+                            <i class="active-arrow fa-solid fa-arrow-right shrink-0 text-xs"></i>
+                        </button>
+
+                        <button type="button"
+                                id="details-tab"
+                                data-tab="tab-details"
+                                role="tab"
+                                aria-controls="tab-details"
+                                aria-selected="false"
+                                class="profile-tab-btn gb-nav-btn flex w-full items-center justify-between rounded-lg px-4 py-3 text-left text-[14px] font-medium text-gray-600">
+                            <span class="flex min-w-0 items-center gap-3.5">
+                                <i class="fa-regular fa-user w-4 shrink-0 text-center text-[15px]"></i>
+                                <span class="truncate">Manage profile</span>
+                            </span>
+                            <i class="active-arrow fa-solid fa-arrow-right shrink-0 text-xs"></i>
+                        </button>
+
+                        <button type="button"
+                                id="security-tab"
+                                data-tab="tab-security"
+                                role="tab"
+                                aria-controls="tab-security"
+                                aria-selected="false"
+                                class="profile-tab-btn gb-nav-btn flex w-full items-center justify-between rounded-lg px-4 py-3 text-left text-[14px] font-medium text-gray-600">
+                            <span class="flex min-w-0 items-center gap-3.5">
+                                <i class="fa-solid fa-lock w-4 shrink-0 text-center text-[15px]"></i>
+                                <span class="truncate">Change Password</span>
+                            </span>
+                            <i class="active-arrow fa-solid fa-arrow-right shrink-0 text-xs"></i>
+                        </button>
+
+                        <button type="button"
+                                id="delete-tab"
+                                data-tab="tab-delete"
+                                role="tab"
+                                aria-controls="tab-delete"
+                                aria-selected="false"
+                                class="profile-tab-btn gb-nav-btn flex w-full items-center justify-between rounded-lg px-4 py-3 text-left text-[14px] font-medium text-gray-600">
+                            <span class="flex min-w-0 items-center gap-3.5">
+                                <i class="fa-regular fa-trash-can w-4 shrink-0 text-center text-[15px]"></i>
+                                <span class="truncate">Delete My Account</span>
+                            </span>
+                            <i class="active-arrow fa-solid fa-arrow-right shrink-0 text-xs"></i>
+                        </button>
+                    </nav>
+
+                    <div class="mt-5 pt-2">
+                        <a href="{% url 'logout' %}"
+                           class="flex w-full items-center justify-center gap-2.5 rounded-lg bg-[#2d2d2d] px-4 py-3 text-[14px] font-medium text-white shadow-sm transition hover:bg-black hover:shadow-md">
+                            <i class="fa-solid fa-arrow-right-from-bracket text-sm"></i>
+                            <span>Logout</span>
+                        </a>
+                    </div>
                 </div>
             </aside>
 
-            <!-- Main panels -->
-            <main class="min-w-0">
+            <!-- Main Content Panels -->
+            <main class="min-w-0 pt-0 lg:pt-[118px]">
 
-                <!-- Profile details -->
-                <section id="tab-details"
-                         class="profile-tab-panel rounded-xl border border-gray-200 bg-white"
+                <!-- 1. DASHBOARD -->
+                <section id="tab-dashboard"
+                         class="profile-tab-panel space-y-6"
                          role="tabpanel"
-                         aria-labelledby="details-tab">
-                    <div class="border-b border-gray-100 px-5 py-5 sm:px-7">
-                        <h2 class="text-lg font-semibold text-gray-900">Personal information</h2>
-                        <p class="mt-1 text-sm text-gray-500">
-                            Keep your contact details and delivery address up to date.
-                        </p>
+                         aria-labelledby="dashboard-tab">
+
+                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                        <div class="gb-stat-card gb-card-1 flex items-center justify-between rounded-xl px-6 py-7">
+                            <div>
+                                <p class="text-3xl font-bold text-gray-900">{{ orders|length|default:"0" }}</p>
+                                <p class="mt-1.5 text-sm font-medium text-gray-600">Total order placed</p>
+                            </div>
+                            <div class="gb-icon-wrap flex h-14 w-14 shrink-0 items-center justify-center">
+                                <svg class="h-12 w-12" viewBox="0 0 64 64" fill="none">
+                                    <path d="M22 20V16a10 10 0 0 1 20 0v4" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+                                    <rect x="12" y="20" width="40" height="34" rx="8" fill="url(#bagGrad)"/>
+                                    <path d="M24 37l6 6 11-12" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <defs>
+                                        <linearGradient id="bagGrad" x1="12" y1="20" x2="52" y2="54" gradientUnits="userSpaceOnUse">
+                                            <stop stop-color="#38bdf8"/>
+                                            <stop offset="1" stop-color="#2563eb"/>
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="gb-stat-card gb-card-2 flex items-center justify-between rounded-xl px-6 py-7">
+                            <div>
+                                <p class="text-3xl font-bold text-gray-900">{{ running_orders_count|default:"0" }}</p>
+                                <p class="mt-1.5 text-sm font-medium text-gray-600">Running orders</p>
+                            </div>
+                            <div class="gb-icon-wrap flex h-14 w-14 shrink-0 items-center justify-center">
+                                <svg class="h-12 w-12" viewBox="0 0 64 64" fill="none">
+                                    <path d="M32 10L51 20v24L32 54 13 44V20L32 10z" fill="#fbbf24"/>
+                                    <path d="M13 20l19 10 19-10" stroke="#f59e0b" stroke-width="3" stroke-linejoin="round"/>
+                                    <path d="M32 30v24" stroke="#d97706" stroke-width="3"/>
+                                    <circle cx="48" cy="48" r="10" fill="#22c55e"/>
+                                    <path d="M43.5 48.2l3 3 6-6.5" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="gb-stat-card gb-card-3 flex items-center justify-between rounded-xl px-6 py-7">
+                            <div>
+                                <p class="text-3xl font-bold text-gray-900">{{ cart_items_count|default:"0" }}</p>
+                                <p class="mt-1.5 text-sm font-medium text-gray-600">Items in cart</p>
+                            </div>
+                            <div class="gb-icon-wrap flex h-14 w-14 shrink-0 items-center justify-center">
+                                <svg class="h-12 w-12" viewBox="0 0 64 64" fill="none">
+                                    <circle cx="32" cy="32" r="22" fill="url(#cartGrad)"/>
+                                    <path d="M21 28h22l-2.5 14h-17L21 28z" fill="#ffffff"/>
+                                    <path d="M26 28l5-8 5 8" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <defs>
+                                        <linearGradient id="cartGrad" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+                                            <stop stop-color="#10b981"/>
+                                            <stop offset="1" stop-color="#06b6d4"/>
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="gb-stat-card gb-card-4 flex items-center justify-between rounded-xl px-6 py-7">
+                            <div>
+                                <p class="text-3xl font-bold text-gray-900">{{ amount_spent|default:"0" }}</p>
+                                <p class="mt-1.5 text-sm font-medium text-gray-600">Amount spent</p>
+                            </div>
+                            <div class="gb-icon-wrap flex h-14 w-14 shrink-0 items-center justify-center">
+                                <svg class="h-12 w-12" viewBox="0 0 64 64" fill="none">
+                                    <circle cx="30" cy="34" r="20" fill="#0ea5e9"/>
+                                    <text x="22" y="42" fill="#ffffff" font-size="22" font-weight="700" font-family="sans-serif">৳</text>
+                                    <circle cx="48" cy="18" r="9" fill="#38bdf8" stroke="#ffffff" stroke-width="2.5"/>
+                                    <path d="M44.5 18.2l2.3 2.3 4.5-4.8" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="gb-stat-card gb-card-5 flex items-center justify-between rounded-xl px-6 py-7">
+                            <div>
+                                <p class="text-3xl font-bold text-gray-900">{{ tickets_count|default:"0" }}</p>
+                                <p class="mt-1.5 text-sm font-medium text-gray-600">Opened Tickets</p>
+                            </div>
+                            <div class="gb-icon-wrap flex h-14 w-14 shrink-0 items-center justify-center">
+                                <svg class="h-12 w-12" viewBox="0 0 64 64" fill="none">
+                                    <rect x="10" y="14" width="28" height="22" rx="10" fill="#f9a8d4"/>
+                                    <circle cx="19" cy="25" r="2" fill="#ffffff"/>
+                                    <circle cx="24" cy="25" r="2" fill="#ffffff"/>
+                                    <circle cx="29" cy="25" r="2" fill="#ffffff"/>
+                                    <rect x="26" y="28" width="28" height="22" rx="10" fill="#a855f7"/>
+                                    <circle cx="35" cy="39" r="2" fill="#ffffff"/>
+                                    <circle cx="40" cy="39" r="2" fill="#ffffff"/>
+                                    <circle cx="45" cy="39" r="2" fill="#ffffff"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Orders Bar -->
+                    <div class="overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-gray-100">
+                        <div class="flex items-center justify-between bg-[#2d2d2d] px-6 py-4 text-white">
+                            <h2 class="text-base font-semibold">Recent orders</h2>
+                            <button type="button"
+                                    onclick="document.getElementById('orders-tab').click()"
+                                    class="rounded-md bg-white px-4 py-1.5 text-xs font-semibold text-gray-900 transition hover:bg-gray-100">
+                                All orders
+                            </button>
+                        </div>
+
+                        {% if orders %}
+                            <div class="divide-y divide-gray-100">
+                                {% for order in orders|slice:":5" %}
+                                    <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 text-sm transition hover:bg-gray-50">
+                                        <div>
+                                            <p class="font-semibold text-gray-900">Order #{{ order.order_number|default:order.id }}</p>
+                                            <p class="text-xs text-gray-500">{{ order.created_at|date:"M d, Y" }}</p>
+                                        </div>
+                                        <span class="rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-700">
+                                            {{ order.get_status_display|default:order.status }}
+                                        </span>
+                                        <p class="font-semibold text-gray-900">৳{{ order.total }}</p>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="bg-[#f7f7f7] py-10 text-center text-sm font-medium text-gray-600">
+                                No Order Found
+                            </div>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <!-- 2. MY ORDERS (List, Details, Tracking Timeline, Cancel UI) -->
+                <section id="tab-orders"
+                         class="profile-tab-panel hidden space-y-6"
+                         role="tabpanel"
+                         aria-labelledby="orders-tab"
+                         hidden>
+                    <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-100">
+                        <div class="flex items-center justify-between bg-[#2d2d2d] px-6 py-4 text-white">
+                            <div>
+                                <h2 class="text-base font-semibold">My orders</h2>
+                                <p class="text-xs text-gray-300">Newest first · Status badge &amp; tracking</p>
+                            </div>
+                            <a href="{% url 'home' %}" class="text-xs font-medium text-orange-300 hover:text-orange-200">
+                                Continue shopping →
+                            </a>
+                        </div>
+
+                        <div class="p-6">
+                            {% if orders %}
+                                <div class="space-y-4">
+                                    {% for order in orders %}
+                                        <div class="rounded-xl border border-gray-200 p-5 transition hover:border-gray-300">
+                                            <div class="flex flex-col gap-3 border-b border-gray-100 pb-3.5 sm:flex-row sm:items-center sm:justify-between">
+                                                <div>
+                                                    <h3 class="text-sm font-bold text-gray-900">
+                                                        Order #{{ order.order_number|default:order.id }}
+                                                    </h3>
+                                                    <p class="text-xs text-gray-500">{{ order.created_at|date:"M d, Y · h:i A" }}</p>
+                                                </div>
+                                                <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                                                    <span class="rounded-full bg-gray-100 px-3 py-1 text-gray-800">
+                                                        {{ order.get_status_display|default:order.status }}
+                                                    </span>
+                                                    <span class="rounded-full bg-orange-50 px-3 py-1 text-orange-700">
+                                                        Payment: {{ order.get_payment_status_display|default:order.payment_status }}
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <!-- Tracking Timeline: Pending -> Confirmed -> Processing -> Shipped -> Delivered -->
+                                            <div class="mt-4 rounded-lg bg-gray-50 p-3.5">
+                                                <div class="grid grid-cols-2 gap-2 text-xs sm:grid-cols-5">
+                                                    <div class="rounded-md px-2.5 py-2 text-center font-medium {% if order.status == 'pending' %}bg-[#2d2d2d] text-white ring-2 ring-orange-400{% else %}bg-white text-gray-600 border border-gray-200{% endif %}">
+                                                        Pending
+                                                    </div>
+                                                    <div class="rounded-md px-2.5 py-2 text-center font-medium {% if order.status == 'confirmed' %}bg-[#2d2d2d] text-white ring-2 ring-orange-400{% else %}bg-white text-gray-600 border border-gray-200{% endif %}">
+                                                        Confirmed
+                                                    </div>
+                                                    <div class="rounded-md px-2.5 py-2 text-center font-medium {% if order.status == 'processing' %}bg-[#2d2d2d] text-white ring-2 ring-orange-400{% else %}bg-white text-gray-600 border border-gray-200{% endif %}">
+                                                        Processing
+                                                    </div>
+                                                    <div class="rounded-md px-2.5 py-2 text-center font-medium {% if order.status == 'shipped' %}bg-[#2d2d2d] text-white ring-2 ring-orange-400{% else %}bg-white text-gray-600 border border-gray-200{% endif %}">
+                                                        Shipped
+                                                    </div>
+                                                    <div class="rounded-md px-2.5 py-2 text-center font-medium {% if order.status == 'delivered' %}bg-[#2d2d2d] text-white ring-2 ring-orange-400{% else %}bg-white text-gray-600 border border-gray-200{% endif %}">
+                                                        Delivered
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="mt-4 grid grid-cols-1 gap-4 text-sm md:grid-cols-[1fr_240px]">
+                                                <div class="space-y-1.5 text-gray-700">
+                                                    <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Items</p>
+                                                    {% for item in order.items.all %}
+                                                        <div class="flex items-center justify-between">
+                                                            <span>{{ item.product.name }} × {{ item.quantity }}</span>
+                                                        </div>
+                                                    {% endfor %}
+                                                </div>
+                                                <div class="rounded-lg border border-gray-100 bg-gray-50/70 p-3 text-xs text-gray-600">
+                                                    <p class="font-semibold text-gray-800">Shipping address</p>
+                                                    <p class="mt-1">{{ order.shipping_address|default:profile.address|default:"Saved account address" }}</p>
+                                                </div>
+                                            </div>
+
+                                            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3.5">
+                                                {% if order.status == 'pending' or order.status == 'confirmed' %}
+                                                    <form method="POST" action="/my-orders/{{ order.order_number|default:order.id }}/cancel/">
+                                                        {% csrf_token %}
+                                                        <button type="submit"
+                                                                class="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100">
+                                                            Cancel order
+                                                        </button>
+                                                    </form>
+                                                {% else %}
+                                                    <span class="text-xs text-gray-400">Cancellation unavailable at this stage</span>
+                                                {% endif %}
+                                                <p class="text-sm font-bold text-gray-900">Total: ৳{{ order.total }}</p>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="rounded-lg bg-[#f7f7f7] py-12 text-center">
+                                    <p class="text-sm font-medium text-gray-600">No Order Found</p>
+                                    <a href="{% url 'home' %}" class="mt-4 inline-flex rounded-lg bg-[#2d2d2d] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-black">
+                                        Browse products
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. PAYMENTS -->
+                <section id="tab-payments"
+                         class="profile-tab-panel hidden overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-100"
+                         role="tabpanel"
+                         aria-labelledby="payments-tab"
+                         hidden>
+                    <div class="bg-[#2d2d2d] px-6 py-4 text-white">
+                        <h2 class="text-base font-semibold">Payments history</h2>
+                    </div>
+                    <div class="p-6">
+                        <div class="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                            <div class="gb-stat-card gb-card-1 rounded-xl p-5 text-center">
+                                <p class="text-2xl font-bold text-gray-900">0 BDT</p>
+                                <p class="mt-1 text-xs text-gray-600">This month spent</p>
+                            </div>
+                            <div class="gb-stat-card gb-card-3 rounded-xl p-5 text-center">
+                                <p class="text-2xl font-bold text-gray-900">0 BDT</p>
+                                <p class="mt-1 text-xs text-gray-600">Last 6 month spent</p>
+                            </div>
+                            <div class="gb-stat-card gb-card-4 rounded-xl p-5 text-center">
+                                <p class="text-2xl font-bold text-gray-900">0</p>
+                                <p class="mt-1 text-xs text-gray-600">Total spent</p>
+                            </div>
+                        </div>
+                        <div class="rounded-lg bg-[#f7f7f7] py-10 text-center text-sm font-medium text-gray-600">
+                            No Payment Record Found
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. MANAGE PROFILE (includes Delivery address) -->
+                <section id="tab-details"
+                         class="profile-tab-panel hidden overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-100"
+                         role="tabpanel"
+                         aria-labelledby="details-tab"
+                         hidden>
+                    <div class="bg-[#2d2d2d] px-6 py-4 text-white">
+                        <h2 class="text-base font-semibold">Personal information</h2>
                     </div>
 
                     <form method="POST"
                           action="{% url 'profile' %}"
                           enctype="multipart/form-data"
-                          class="space-y-6 px-5 py-6 sm:px-7">
+                          class="space-y-6 p-6">
                         {% csrf_token %}
                         <input type="hidden" name="action" value="update_profile">
 
-                        <!-- Profile photo (clickable icon avatar) -->
                         <div class="flex flex-col gap-4 border-b border-gray-100 pb-6 sm:flex-row sm:items-center">
                             <label for="prof-pic"
                                    class="group relative inline-flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center rounded-full"
@@ -176,176 +546,76 @@
                                         {{ user.first_name|default:user.username|slice:":1"|upper }}
                                     </div>
                                 {% endif %}
-
                                 <span class="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-orange-600 text-white ring-2 ring-white transition group-hover:bg-orange-700">
                                     <i class="fa-solid fa-camera text-xs"></i>
                                 </span>
                             </label>
 
-                            <input type="file"
-                                   id="prof-pic"
-                                   name="profile_pic"
-                                   accept="image/jpeg,image/png,image/webp"
-                                   class="sr-only">
-
+                            <input type="file" id="prof-pic" name="profile_pic" accept="image/jpeg,image/png,image/webp" class="sr-only">
                             <div class="min-w-0">
                                 <p class="text-sm font-medium text-gray-800">Profile photo</p>
-                                <p id="prof-pic-name" class="mt-0.5 truncate text-xs text-gray-500">
-                                    Click the photo to upload (JPG, PNG, or WebP)
-                                </p>
+                                <p id="prof-pic-name" class="mt-0.5 truncate text-xs text-gray-500">Click the photo to upload (JPG, PNG, or WebP)</p>
                             </div>
                         </div>
 
-                        <div>
-                            <h3 class="mb-4 text-sm font-semibold text-gray-800">Basic details</h3>
-                            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                                <div>
-                                    <label for="prof-first-name" class="mb-2 block text-sm font-medium text-gray-700">First name</label>
-                                    <input type="text" id="prof-first-name" name="first_name"
-                                           value="{{ user.first_name }}" placeholder="Your first name"
-                                           autocomplete="given-name"
-                                           class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 hover:border-gray-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
-                                </div>
-
-                                <div>
-                                    <label for="prof-last-name" class="mb-2 block text-sm font-medium text-gray-700">Last name</label>
-                                    <input type="text" id="prof-last-name" name="last_name"
-                                           value="{{ user.last_name }}" placeholder="Your last name"
-                                           autocomplete="family-name"
-                                           class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 hover:border-gray-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
-                                </div>
-
-                                <div>
-                                    <label for="prof-email" class="mb-2 block text-sm font-medium text-gray-700">Email address</label>
-                                    <input type="email" id="prof-email" name="email"
-                                           value="{{ user.email }}" placeholder="you@example.com"
-                                           autocomplete="email" required
-                                           class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 hover:border-gray-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
-                                </div>
-
-                                <div>
-                                    <label for="prof-phone" class="mb-2 block text-sm font-medium text-gray-700">Mobile number</label>
-                                    <input type="tel" id="prof-phone" name="phone"
-                                           value="{{ profile.phone|default:'' }}" placeholder="01XXXXXXXXX"
-                                           autocomplete="tel"
-                                           class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 hover:border-gray-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
-                                </div>
+                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                            <div>
+                                <label for="prof-first-name" class="mb-2 block text-sm font-medium text-gray-700">First name</label>
+                                <input type="text" id="prof-first-name" name="first_name" value="{{ user.first_name }}" placeholder="Your first name" autocomplete="given-name"
+                                       class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+                            </div>
+                            <div>
+                                <label for="prof-last-name" class="mb-2 block text-sm font-medium text-gray-700">Last name</label>
+                                <input type="text" id="prof-last-name" name="last_name" value="{{ user.last_name }}" placeholder="Your last name" autocomplete="family-name"
+                                       class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+                            </div>
+                            <div>
+                                <label for="prof-email" class="mb-2 block text-sm font-medium text-gray-700">Email address</label>
+                                <input type="email" id="prof-email" name="email" value="{{ user.email }}" placeholder="you@example.com" autocomplete="email" required
+                                       class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+                            </div>
+                            <div>
+                                <label for="prof-phone" class="mb-2 block text-sm font-medium text-gray-700">Mobile number</label>
+                                <input type="tel" id="prof-phone" name="phone" value="{{ profile.phone|default:'' }}" placeholder="01XXXXXXXXX" autocomplete="tel"
+                                       class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
                             </div>
                         </div>
 
-                        <div class="border-t border-gray-100 pt-6">
-                            <h3 class="mb-4 text-sm font-semibold text-gray-800">Delivery address</h3>
-                            <label for="prof-address" class="mb-2 block text-sm font-medium text-gray-700">Address</label>
-                            <textarea id="prof-address" name="address" rows="3"
-                                      placeholder="House, road, area and district"
-                                      autocomplete="street-address"
-                                      class="w-full resize-y rounded-lg border border-gray-300 bg-white px-3.5 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 hover:border-gray-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-100">{{ profile.address|default:'' }}</textarea>
+                        <div class="border-t border-gray-100 pt-5">
+                            <label for="prof-address" class="mb-2 block text-sm font-medium text-gray-700">Delivery address</label>
+                            <textarea id="prof-address" name="address" rows="3" placeholder="House, road, area and district" autocomplete="street-address"
+                                      class="w-full resize-y rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-100">{{ profile.address|default:'' }}</textarea>
                         </div>
 
-                        <div class="flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                            <p class="text-xs text-gray-400">Make sure your phone number is correct for delivery updates.</p>
-                            <button type="submit"
-                                    class="inline-flex items-center justify-center rounded-lg bg-orange-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2">
+                        <div class="flex justify-end border-t border-gray-100 pt-5">
+                            <button type="submit" class="rounded-lg bg-orange-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700">
                                 Save changes
                             </button>
                         </div>
                     </form>
                 </section>
 
-                <!-- Orders -->
-                <section id="tab-orders"
-                         class="profile-tab-panel hidden rounded-xl border border-gray-200 bg-white"
-                         role="tabpanel"
-                         aria-labelledby="orders-tab"
-                         hidden>
-                    <div class="flex flex-col gap-3 border-b border-gray-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-                        <div>
-                            <h2 class="text-lg font-semibold text-gray-900">My orders</h2>
-                            <p class="mt-1 text-sm text-gray-500">A look at your recent purchases.</p>
-                        </div>
-                        <a href="{% url 'home' %}" class="text-sm font-medium text-orange-600 hover:text-orange-700">
-                            Continue shopping <span aria-hidden="true">→</span>
-                        </a>
-                    </div>
-
-                    <div class="p-5 sm:p-7">
-                        {% if orders %}
-                            <div class="space-y-4">
-                                {% for order in orders %}
-                                    <div class="rounded-lg border border-gray-200 p-4 sm:p-5">
-                                        <div class="flex flex-col gap-2 border-b border-gray-100 pb-3 sm:flex-row sm:items-center sm:justify-between">
-                                            <div>
-                                                <h3 class="text-sm font-semibold text-gray-900">
-                                                    Order #{{ order.order_number|default:order.id }}
-                                                </h3>
-                                                <p class="text-xs text-gray-500">
-                                                    {{ order.created_at|date:"M d, Y" }}
-                                                </p>
-                                            </div>
-                                            <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
-                                                <span class="rounded-full bg-gray-100 px-2.5 py-1 text-gray-700">
-                                                    {{ order.get_status_display|default:order.status }}
-                                                </span>
-                                                <span class="rounded-full bg-orange-50 px-2.5 py-1 text-orange-700">
-                                                    Payment: {{ order.get_payment_status_display|default:order.payment_status }}
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        <div class="mt-3 space-y-1 text-sm text-gray-700">
-                                            {% for item in order.items.all %}
-                                                <div class="flex items-center justify-between">
-                                                    <span>{{ item.product.name }} × {{ item.quantity }}</span>
-                                                </div>
-                                            {% endfor %}
-                                        </div>
-
-                                        <div class="mt-3 flex items-center justify-end border-t border-gray-100 pt-3 text-sm font-semibold text-gray-900">
-                                            Total: ৳{{ order.total }}
-                                        </div>
-                                    </div>
-                                {% endfor %}
-                            </div>
-                        {% else %}
-                            <div class="py-12 text-center">
-                                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-orange-50 text-orange-600">
-                                    <i class="fa-solid fa-bag-shopping text-lg"></i>
-                                </div>
-                                <h3 class="mt-4 text-sm font-semibold text-gray-900">No orders yet</h3>
-                                <p class="mt-1 text-sm text-gray-500">When you place an order, it will show up here.</p>
-                                <a href="{% url 'home' %}" class="mt-5 inline-flex rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700">
-                                    Browse products
-                                </a>
-                            </div>
-                        {% endif %}
-                    </div>
-                </section>
-
-                <!-- Password and security -->
+                <!-- 5. CHANGE PASSWORD -->
                 <section id="tab-security"
-                         class="profile-tab-panel hidden rounded-xl border border-gray-200 bg-white"
+                         class="profile-tab-panel hidden overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-100"
                          role="tabpanel"
                          aria-labelledby="security-tab"
                          hidden>
-                    <div class="border-b border-gray-100 px-5 py-5 sm:px-7">
-                        <h2 class="text-lg font-semibold text-gray-900">Password & security</h2>
-                        <p class="mt-1 text-sm text-gray-500">Choose a password you don't use on other websites.</p>
+                    <div class="bg-[#2d2d2d] px-6 py-4 text-white">
+                        <h2 class="text-base font-semibold">Change Password</h2>
                     </div>
 
-                    <form id="password-change-form" method="POST" action="{% url 'profile' %}" class="max-w-xl space-y-5 px-5 py-6 sm:px-7">
+                    <form id="password-change-form" method="POST" action="{% url 'profile' %}" class="max-w-xl space-y-5 p-6">
                         {% csrf_token %}
                         <input type="hidden" name="action" value="change_password">
 
                         <div>
                             <label for="current-password" class="mb-2 block text-sm font-medium text-gray-700">Current password</label>
                             <div class="relative">
-                                <input type="password" id="current-password" name="old_password"
-                                       placeholder="Enter your current password"
-                                       autocomplete="current-password" required
-                                       class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-3 pr-12 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 hover:border-gray-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
-                                <button type="button" data-target="current-password"
-                                        aria-label="Show current password" aria-pressed="false"
-                                        class="toggle-password absolute inset-y-0 right-3 flex items-center text-gray-400 transition hover:text-gray-700">
+                                <input type="password" id="current-password" name="old_password" placeholder="Enter your current password" autocomplete="current-password" required
+                                       class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 pr-12 text-sm outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+                                <button type="button" data-target="current-password" aria-label="Show current password" aria-pressed="false"
+                                        class="toggle-password absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-700">
                                     <i class="fa-regular fa-eye"></i>
                                 </button>
                             </div>
@@ -354,13 +624,10 @@
                         <div>
                             <label for="new-password1" class="mb-2 block text-sm font-medium text-gray-700">New password</label>
                             <div class="relative">
-                                <input type="password" id="new-password1" name="new_password1"
-                                       placeholder="Enter a new password"
-                                       autocomplete="new-password" required
-                                       class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-3 pr-12 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 hover:border-gray-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
-                                <button type="button" data-target="new-password1"
-                                        aria-label="Show new password" aria-pressed="false"
-                                        class="toggle-password absolute inset-y-0 right-3 flex items-center text-gray-400 transition hover:text-gray-700">
+                                <input type="password" id="new-password1" name="new_password1" placeholder="Enter a new password" autocomplete="new-password" required
+                                       class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 pr-12 text-sm outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+                                <button type="button" data-target="new-password1" aria-label="Show new password" aria-pressed="false"
+                                        class="toggle-password absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-700">
                                     <i class="fa-regular fa-eye"></i>
                                 </button>
                             </div>
@@ -369,37 +636,64 @@
                         <div>
                             <label for="new-password2" class="mb-2 block text-sm font-medium text-gray-700">Confirm new password</label>
                             <div class="relative">
-                                <input type="password" id="new-password2" name="new_password2"
-                                       placeholder="Enter the new password again"
-                                       autocomplete="new-password" required
-                                       class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-3 pr-12 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 hover:border-gray-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
-                                <button type="button" data-target="new-password2"
-                                        aria-label="Show confirm password" aria-pressed="false"
-                                        class="toggle-password absolute inset-y-0 right-3 flex items-center text-gray-400 transition hover:text-gray-700">
+                                <input type="password" id="new-password2" name="new_password2" placeholder="Enter the new password again" autocomplete="new-password" required
+                                       class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 pr-12 text-sm outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+                                <button type="button" data-target="new-password2" aria-label="Show confirm password" aria-pressed="false"
+                                        class="toggle-password absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-700">
                                     <i class="fa-regular fa-eye"></i>
                                 </button>
                             </div>
-                            <p id="password-mismatch-msg" class="mt-1.5 hidden text-xs text-red-600">
-                                New passwords do not match.
-                            </p>
+                            <p id="password-mismatch-msg" class="mt-1.5 hidden text-xs text-red-600">New passwords do not match.</p>
                         </div>
 
                         <div class="border-t border-gray-100 pt-5">
-                            <button type="submit"
-                                    class="rounded-lg bg-orange-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2">
+                            <button type="submit" class="rounded-lg bg-orange-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700">
                                 Update password
                             </button>
                         </div>
                     </form>
                 </section>
 
+                <!-- 6. DELETE ACCOUNT -->
+                <section id="tab-delete"
+                         class="profile-tab-panel hidden overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-100"
+                         role="tabpanel"
+                         aria-labelledby="delete-tab"
+                         hidden>
+                    <div class="bg-[#2d2d2d] px-6 py-4 text-white">
+                        <h2 class="text-base font-semibold">Delete Your Account</h2>
+                    </div>
+                    <div class="space-y-5 p-6">
+                        <div class="rounded-lg border border-red-400 bg-red-50/60 p-5">
+                            <p class="text-sm font-bold text-gray-900">Warning!</p>
+                            <p class="mt-1.5 text-sm text-red-600">
+                                Deleting your account is permanent and cannot be undone. All your personal information, reviews, and saved addresses will be permanently removed.
+                            </p>
+                        </div>
+                        <label class="flex cursor-pointer items-center gap-2.5 text-sm text-gray-700">
+                            <input type="checkbox" id="confirm-delete-check" class="h-4 w-4 rounded border-gray-300 text-red-600 focus:ring-red-500">
+                            <span>I understand that this action cannot be undone</span>
+                        </label>
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                            <button type="button" onclick="document.getElementById('dashboard-tab').click()"
+                                    class="rounded-md bg-[#0b231e] px-6 py-2.5 text-xs font-semibold uppercase tracking-wide text-white transition hover:bg-black">
+                                Cancel
+                            </button>
+                            <button type="button" id="confirm-delete-btn" disabled
+                                    class="cursor-not-allowed rounded-md border border-gray-300 bg-white px-6 py-2.5 text-xs font-semibold uppercase tracking-wide text-gray-400 transition">
+                                Delete My Account
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
             </main>
         </div>
     </div>
 </section>
+
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-
     // Profile photo live preview
     const picInput = document.getElementById("prof-pic");
     const picName = document.getElementById("prof-pic-name");
@@ -413,10 +707,7 @@ document.addEventListener("DOMContentLoaded", function () {
         picInput.addEventListener("change", function () {
             const file = picInput.files && picInput.files[0];
             if (!file) return;
-
-            if (currentObjectUrl) {
-                URL.revokeObjectURL(currentObjectUrl);
-            }
+            if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
             currentObjectUrl = URL.createObjectURL(file);
 
             if (formImg) {
@@ -441,31 +732,29 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Profile navigation tabs
+    // Tab switching
     const tabButtons = document.querySelectorAll(".profile-tab-btn");
     const tabPanels = document.querySelectorAll(".profile-tab-panel");
     const tabMap = {
-        details: "tab-details",
+        dashboard: "tab-dashboard",
         orders: "tab-orders",
-        security: "tab-security"
+        payments: "tab-payments",
+        details: "tab-details",
+        security: "tab-security",
+        delete: "tab-delete"
     };
 
-    function activateTab(panelId, updateUrl) {
+    function activateTab(clickedBtn, panelId, updateUrl) {
         tabPanels.forEach(function (panel) {
             const isActive = panel.id === panelId;
-
             panel.classList.toggle("hidden", !isActive);
             panel.hidden = !isActive;
         });
 
         tabButtons.forEach(function (button) {
-            const isActive = button.dataset.tab === panelId;
-
+            const isActive = button === clickedBtn || (!clickedBtn && button.dataset.tab === panelId);
             button.setAttribute("aria-selected", String(isActive));
-
-            button.classList.toggle("bg-orange-50", isActive);
-            button.classList.toggle("text-orange-700", isActive);
-            button.classList.toggle("font-medium", isActive);
+            button.classList.toggle("is-active", isActive);
             button.classList.toggle("text-gray-600", !isActive);
         });
 
@@ -481,14 +770,29 @@ document.addEventListener("DOMContentLoaded", function () {
 
     tabButtons.forEach(function (button) {
         button.addEventListener("click", function () {
-            activateTab(button.dataset.tab, true);
+            activateTab(button, button.dataset.tab, true);
         });
     });
 
     const params = new URLSearchParams(window.location.search);
     const requestedTab = params.get("tab") || window.location.hash.replace("#", "");
     if (tabMap[requestedTab]) {
-        activateTab(tabMap[requestedTab], false);
+        activateTab(null, tabMap[requestedTab], false);
+    }
+
+    // Delete account checkbox enable
+    const delCheck = document.getElementById("confirm-delete-check");
+    const delBtn = document.getElementById("confirm-delete-btn");
+    if (delCheck && delBtn) {
+        delCheck.addEventListener("change", function () {
+            delBtn.disabled = !delCheck.checked;
+            delBtn.classList.toggle("cursor-not-allowed", !delCheck.checked);
+            delBtn.classList.toggle("text-gray-400", !delCheck.checked);
+            delBtn.classList.toggle("bg-red-600", delCheck.checked);
+            delBtn.classList.toggle("text-white", delCheck.checked);
+            delBtn.classList.toggle("border-red-600", delCheck.checked);
+            delBtn.classList.toggle("hover:bg-red-700", delCheck.checked);
+        });
     }
 
     // Password mismatch hint
@@ -508,7 +812,6 @@ document.addEventListener("DOMContentLoaded", function () {
         pass1.addEventListener("input", checkMismatch);
         pass2.addEventListener("input", checkMismatch);
     }
-
     if (passForm) {
         passForm.addEventListener("submit", function (e) {
             if (checkMismatch()) {
@@ -518,21 +821,13 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Show and hide passwords
+    // Show / hide password
     document.querySelectorAll(".toggle-password").forEach(function (button) {
         button.addEventListener("click", function () {
             const input = document.getElementById(button.dataset.target);
             const showPassword = input.type === "password";
-
             input.type = showPassword ? "text" : "password";
-
             button.setAttribute("aria-pressed", String(showPassword));
-            button.setAttribute(
-                "aria-label",
-                (showPassword ? "Hide " : "Show ") +
-                input.getAttribute("autocomplete") + " field"
-            );
-
             const icon = button.querySelector("i");
             if (icon) {
                 icon.classList.toggle("fa-eye", !showPassword);
@@ -540,7 +835,6 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         });
     });
-
 });
 </script>
 {% endblock %}

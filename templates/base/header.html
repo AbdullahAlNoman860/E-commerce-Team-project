@@ -39,7 +39,7 @@
                 </a>
 
                 {% if user.is_authenticated %}
-                <a href="{% url 'account' %}" class="flex flex-col items-center justify-center text-[#333333] hover:text-brand transition">
+                <a href="{% url 'profile' %}" class="flex flex-col items-center justify-center text-[#333333] hover:text-brand transition">
                     <i class="fa-regular fa-user text-[17px] mb-1"></i>
                     <span class="text-[11px] font-medium leading-none hidden sm:inline">{{ user.first_name|default:"Account" }}</span>
                 </a>
