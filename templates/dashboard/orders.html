@@ -1,0 +1,61 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Orders{% endblock %}
+{% block page_title %}Orders{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap gap-2 mb-5">
+    <a href="{% url 'dashboard:order_list' %}"
+       class="px-3 py-1.5 rounded text-xs font-semibold border transition {% if not status_filter %}bg-navdark text-white border-navdark{% else %}bg-white text-gray-600 border-cardborder hover:border-brand{% endif %}">
+        All
+    </a>
+    {% for value, label in status_choices %}
+    <a href="?status={{ value }}"
+       class="px-3 py-1.5 rounded text-xs font-semibold border transition {% if status_filter == value %}bg-brand text-white border-brand{% else %}bg-white text-gray-600 border-cardborder hover:border-brand{% endif %}">
+        {{ label }}
+    </a>
+    {% endfor %}
+</div>
+
+<div class="bg-white rounded-lg border border-cardborder overflow-x-auto">
+    <table class="w-full text-left text-sm">
+        <thead class="bg-gray-50 border-b border-cardborder text-xs uppercase text-gray-500">
+            <tr>
+                <th class="px-5 py-3">Order #</th>
+                <th class="px-5 py-3">Customer</th>
+                <th class="px-5 py-3">Phone</th>
+                <th class="px-5 py-3">Total</th>
+                <th class="px-5 py-3">Payment</th>
+                <th class="px-5 py-3">Status</th>
+                <th class="px-5 py-3 text-right">Action</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-cardborder">
+            {% for order in orders %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-5 py-3 font-semibold">{{ order.order_number }}</td>
+                <td class="px-5 py-3">{{ order.full_name }}</td>
+                <td class="px-5 py-3 text-gray-600">{{ order.phone }}</td>
+                <td class="px-5 py-3 font-semibold">{{ site.currency|default:"৳" }}{{ order.total }}</td>
+                <td class="px-5 py-3">
+                    <span class="px-2 py-0.5 rounded-full text-xs font-semibold {% if order.payment_status == 'paid' %}bg-green-100 text-green-700{% elif order.payment_status == 'failed' %}bg-red-100 text-red-700{% else %}bg-gray-100 text-gray-700{% endif %}">
+                        {{ order.get_payment_status_display }}
+                    </span>
+                </td>
+                <td class="px-5 py-3">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-100 text-brand">
+                        {{ order.get_status_display }}
+                    </span>
+                </td>
+                <td class="px-5 py-3 text-right">
+                    <a href="{% url 'dashboard:order_detail' order.pk %}" class="text-brand font-semibold hover:underline">View</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="px-5 py-8 text-center text-gray-400">No orders found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

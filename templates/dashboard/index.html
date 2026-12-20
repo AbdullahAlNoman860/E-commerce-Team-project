@@ -1,0 +1,81 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <h2 class="text-base font-bold text-navdark">Store Overview</h2>
+    <div class="flex items-center gap-2">
+        <a href="{% url 'dashboard:category_list' %}"
+           class="px-4 py-2 bg-navdark hover:bg-black text-white text-xs font-semibold rounded transition">
+            <i class="fa-solid fa-tags mr-1.5"></i> Category
+        </a>
+        <a href="{% url 'dashboard:category_add' %}"
+           class="px-4 py-2 bg-brand hover:bg-brandHover text-white text-xs font-semibold rounded transition">
+            <i class="fa-solid fa-plus mr-1.5"></i> Add Category
+        </a>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+    <div class="bg-white rounded-lg border border-cardborder p-5">
+        <p class="text-xs font-semibold uppercase text-gray-500">Total Products</p>
+        <p class="text-2xl font-bold text-navdark mt-1">{{ total_products }}</p>
+    </div>
+    <div class="bg-white rounded-lg border border-cardborder p-5">
+        <p class="text-xs font-semibold uppercase text-gray-500">Total Orders</p>
+        <p class="text-2xl font-bold text-navdark mt-1">{{ total_orders }}</p>
+    </div>
+    <div class="bg-white rounded-lg border border-cardborder p-5">
+        <p class="text-xs font-semibold uppercase text-gray-500">Total Customers</p>
+        <p class="text-2xl font-bold text-navdark mt-1">{{ total_customers }}</p>
+    </div>
+    <div class="bg-white rounded-lg border border-cardborder p-5">
+        <p class="text-xs font-semibold uppercase text-gray-500">Total Sales</p>
+        <p class="text-2xl font-bold text-brand mt-1">{{ site.currency|default:"৳" }}{{ total_sales|floatformat:2 }}</p>
+    </div>
+</div>
+
+<div class="bg-white rounded-lg border border-cardborder overflow-hidden">
+    <div class="px-5 py-4 border-b border-cardborder flex items-center justify-between">
+        <h2 class="text-sm font-bold text-navdark">Recent Orders</h2>
+        <a href="{% url 'dashboard:order_list' %}" class="text-xs font-semibold text-brand hover:underline">View All</a>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-gray-50 border-b border-cardborder text-xs uppercase text-gray-500">
+                <tr>
+                    <th class="px-5 py-3">Order #</th>
+                    <th class="px-5 py-3">Customer</th>
+                    <th class="px-5 py-3">Total</th>
+                    <th class="px-5 py-3">Payment</th>
+                    <th class="px-5 py-3">Status</th>
+                    <th class="px-5 py-3 text-right">Action</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-cardborder">
+                {% for order in recent_orders %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-5 py-3 font-semibold">{{ order.order_number }}</td>
+                    <td class="px-5 py-3">{{ order.full_name }}</td>
+                    <td class="px-5 py-3 font-semibold">{{ site.currency|default:"৳" }}{{ order.total }}</td>
+                    <td class="px-5 py-3">{{ order.get_payment_status_display }}</td>
+                    <td class="px-5 py-3">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-100 text-brand">
+                            {{ order.get_status_display }}
+                        </span>
+                    </td>
+                    <td class="px-5 py-3 text-right">
+                        <a href="{% url 'dashboard:order_detail' order.pk %}" class="text-brand font-semibold hover:underline">Manage</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="px-5 py-8 text-center text-gray-400">No orders yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -7,6 +7,7 @@ class HeroBanner(models.Model):
         SIDE = "side", "Side banner"
 
     title = models.CharField(max_length=120, blank=True)
+    subtitle = models.CharField(max_length=255, blank=True)
     placement = models.CharField(
         max_length=10,
         choices=Placement.choices,
