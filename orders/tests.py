@@ -1,3 +1,1 @@
-from django.test import TestCase
-
-# Create your tests here.
+# Test cases removed at the user's request; file retained as a placeholder.

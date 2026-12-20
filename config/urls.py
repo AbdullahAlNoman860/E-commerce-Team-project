@@ -17,17 +17,14 @@ Including another URLconf
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path,include
+from django.urls import include, path
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('sample_django_app.urls')),
-    path('',include('core.urls')),
-    path('',include('accounts.urls')),
+    path('', include('home.urls')),
     path('',include('catalog.urls')),
-    path('',include('cart.urls')),
-    path('',include('orders.urls')),
-    path('',include('dashboard.urls')),
+    path('cart/', include('cart.urls')),
+    path('',include('Products.urls')),
 ]
 
 if settings.DEBUG:
