@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'home.apps.HomeConfig',
     'accounts',
     'catalog',
+    'dashboard',
     'cart',
     'orders',
     'Products',

@@ -1,0 +1,43 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-xl bg-white rounded-lg border border-cardborder p-6">
+    <form method="POST" enctype="multipart/form-data" class="space-y-4">
+        {% csrf_token %}
+
+        <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Category Name</label>
+            <input type="text" name="name" value="{{ category.name|default:'' }}" required
+                   placeholder="e.g. Fresh Vegetables"
+                   class="w-full rounded border border-cardborder bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand">
+        </div>
+
+        <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Slug <span class="text-gray-400 font-normal">(auto-generated if empty)</span></label>
+            <input type="text" name="slug" value="{{ category.slug|default:'' }}"
+                   placeholder="e.g. fresh-vegetables"
+                   class="w-full rounded border border-cardborder bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand">
+        </div>
+
+        <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Image</label>
+            {% if category.image %}
+                <img src="{{ category.image.url }}" alt="{{ category.name }}" class="w-20 h-20 object-cover rounded border mb-2">
+            {% endif %}
+            <input type="file" name="image" accept="image/*"
+                   class="w-full rounded border border-cardborder bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none">
+        </div>
+
+        <div class="flex gap-3 pt-2">
+            <button type="submit" class="px-5 py-2 bg-brand hover:bg-brandHover text-white text-sm font-semibold rounded transition">
+                Save Category
+            </button>
+            <a href="{% url 'dashboard:category_list' %}" class="px-5 py-2 bg-gray-200 hover:bg-gray-300 text-sm font-medium rounded transition">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
