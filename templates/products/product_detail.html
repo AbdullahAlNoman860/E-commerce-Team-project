@@ -36,7 +36,7 @@
                     </div>
 
                     <!-- Main Image Box -->
-                    <div class="relative flex-1 border border-cardborder rounded-[5px] bg-white h-[320px] sm:h-[420px] flex items-center justify-center p-4 overflow-hidden">
+                    <div id="detail-image-frame" class="relative flex-1 border border-cardborder rounded-[5px] bg-white h-[320px] sm:h-[420px] flex items-center justify-center p-4 overflow-hidden">
                         <img
                             id="detail-main-image"
                             {% if product_images %}src="{{ product_images.0 }}"{% endif %}
@@ -159,150 +159,12 @@
             </div>
         </div>
 
-        <!-- Tabs Navigation Bar -->
-        <div class="bg-white border border-cardborder rounded-[5px] p-2.5 flex items-center gap-2">
-            <button
-                type="button"
-                data-tab-target="#tab-description"
-                class="detail-tab-btn px-4 py-2 text-[13px] font-semibold rounded-[4px] bg-[#F3F4F6] text-[#222222] transition"
-            >
-                Description
-            </button>
-            <button
-                type="button"
-                data-tab-target="#tab-reviews"
-                class="detail-tab-btn px-4 py-2 text-[13px] font-semibold rounded-[4px] text-gray-500 hover:text-[#222222] transition"
-            >
-                Customer Reviews ({{ reviews|length|default:0 }})
-            </button>
-        </div>
-
-        <!-- Tab 1: Product Description + Health Benefits -->
-        <div id="tab-description" class="detail-tab-panel bg-white border border-cardborder rounded-[5px] p-5 sm:p-7 space-y-4">
-            <h2 class="text-[15px] font-bold text-[#222222] pb-2 border-b border-gray-100 relative after:content-[''] after:block after:w-24 after:h-0.5 after:bg-brand after:mt-2">
-                Product Details
-            </h2>
-
-            <div class="text-[13px] text-gray-600 leading-relaxed space-y-3">
-                {{ product.description|linebreaks }}
-            </div>
-
-            {% if product.health_benefits %}
-            <div class="pt-2">
-                <h3 class="text-[14px] font-bold text-[#222222] mb-2.5">Health Benefits</h3>
-                <ul class="space-y-1.5 text-[13px] text-gray-600">
-                    {% for benefit in product.health_benefits %}
-                    <li>-{{ benefit }}</li>
-                    {% endfor %}
-                </ul>
-            </div>
-            {% endif %}
-        </div>
-
-        <!-- Tab 2: Reviews Summary & Submit Review Form (Also visible below Description like screenshot) -->
-        <div id="tab-reviews" class="detail-tab-panel bg-white border border-cardborder rounded-[5px] p-5 sm:p-7">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-
-                <!-- Left: Rating Summary & Distribution Bars -->
-                <div class="lg:col-span-4 space-y-4">
-                    <div class="flex items-center gap-4">
-                        <span class="text-[36px] font-extrabold text-[#222222] leading-none">
-                            {{ avg_rating|default:"0.0" }}
-                        </span>
-                        <div>
-                            <p class="text-[12px] font-semibold text-gray-700">Average Rating</p>
-                            <div class="flex items-center gap-1 text-gray-300 text-xs mt-0.5">
-                                <i class="fa-regular fa-star"></i>
-                                <i class="fa-regular fa-star"></i>
-                                <i class="fa-regular fa-star"></i>
-                                <i class="fa-regular fa-star"></i>
-                                <i class="fa-regular fa-star"></i>
-                                <span class="text-gray-400 ml-1">({{ reviews|length|default:0 }} Reviews)</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-3 text-[13px]">
-                        <span class="font-bold text-[#222222]">{{ recommended_percent|default:"0.00%" }}</span>
-                        <span class="text-gray-500 text-[12px]">Recommended <span class="text-gray-400">({{ recommended_count|default:"1 of 3" }})</span></span>
-                    </div>
-
-                    <div class="space-y-2 pt-2">
-                        {% for stars in "54321" %}
-                        <div class="flex items-center gap-3 text-[11px] text-gray-500">
-                            <span class="flex items-center gap-0.5 text-brand w-16 shrink-0">
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star text-gray-300"></i>
-                            </span>
-                            <div class="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                                <div class="h-full bg-brand rounded-full" style="width: 0%"></div>
-                            </div>
-                            <span class="w-8 text-right">0%</span>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-
-                <!-- Right: Submit Your Review Form -->
-                <div class="lg:col-span-8">
-                    <h3 class="text-[17px] font-bold text-[#222222] pb-2 border-b border-gray-100 relative after:content-[''] after:block after:w-28 after:h-0.5 after:bg-brand after:mt-2">
-                        Submit Your Review
-                    </h3>
-
-                    <form method="POST" action="" enctype="multipart/form-data" class="mt-4 space-y-4">
-                        {% csrf_token %}
-                        <p class="text-[12px] text-gray-500">Your email address will not be published. Required fields are marked *</p>
-
-                        <div>
-                            <label for="review-comment" class="block text-[12px] font-medium text-gray-700 mb-1.5">Write your opinion about the product</label>
-                            <textarea
-                                id="review-comment"
-                                name="comment"
-                                rows="4"
-                                required
-                                placeholder="Write Your Review Here..."
-                                class="w-full border border-cardborder rounded-[4px] p-3 text-[13px] focus:outline-none focus:border-brand"
-                            ></textarea>
-                        </div>
-
-                        <div>
-                            <label class="block text-[12px] font-medium text-gray-700 mb-1.5">Upload Images (Optional)</label>
-                            <label
-                                id="review-dropzone"
-                                for="review-images"
-                                class="border border-dashed border-gray-300 rounded-[5px] py-7 px-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-brand hover:bg-orange-50/20 transition"
-                            >
-                                <i class="fa-solid fa-cloud-arrow-up text-2xl text-[#0EA5E9] mb-2"></i>
-                                <span class="text-[13px] font-semibold text-gray-700">Drag &amp; Drop Images Here</span>
-                                <span id="review-file-hint" class="text-[11px] text-gray-500 mt-1">or click to browse files ( 3 max )</span>
-                                <input id="review-images" name="images" type="file" multiple accept="image/*" class="hidden">
-                            </label>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1">
-                            <div class="sm:w-1/2">
-                                <label for="review-rating" class="block text-[12px] font-medium text-gray-700 mb-1.5">Your Rating:</label>
-                                <select id="review-rating" name="rating" required class="w-full border border-cardborder rounded-[4px] px-3 py-2 text-[13px] bg-white focus:outline-none focus:border-brand">
-                                    <option value="">Select One</option>
-                                    <option value="5">5 Stars - Excellent</option>
-                                    <option value="4">4 Stars - Good</option>
-                                    <option value="3">3 Stars - Average</option>
-                                    <option value="2">2 Stars - Poor</option>
-                                    <option value="1">1 Star - Terrible</option>
-                                </select>
-                            </div>
-                            <button type="submit" class="px-6 py-2.5 bg-[#333333] hover:bg-black text-white text-[12px] font-bold uppercase tracking-wider rounded-[4px] transition cursor-pointer">
-                                SUBMIT REVIEW
-                            </button>
-                        </div>
-                    </form>
-                </div>
-
-            </div>
-        </div>
+        {% if product.description %}
+        <section class="bg-white border border-cardborder rounded-[5px] p-5 sm:p-6" aria-labelledby="product-description-heading">
+            <h2 id="product-description-heading" class="text-[17px] font-semibold text-[#222222] mb-3">Description</h2>
+            <div class="whitespace-pre-line text-[13px] leading-7 text-gray-700">{{ product.description }}</div>
+        </section>
+        {% endif %}
 
         <!-- Related Products Row -->
         {% if related_products %}

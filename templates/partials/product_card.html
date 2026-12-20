@@ -1,4 +1,4 @@
-<article class="bg-white border border-cardborder rounded-[5px] p-3 flex flex-col justify-between relative hover:shadow-md transition-shadow duration-200 group">
+<article class="bg-white border border-cardborder rounded-[5px] p-3 flex flex-col justify-between relative hover:shadow-md transition-shadow duration-200">
     <!-- Top Tags & Discount Circle -->
     <div class="relative h-[175px] sm:h-[195px] w-full flex items-center justify-center mb-3 overflow-hidden">
         {% if product.tag %}
@@ -23,10 +23,10 @@
         <a href="{{ product.get_absolute_url|default:'#' }}" class="w-full h-full flex items-center justify-center">
             {% if product.image %}
                 <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy"
-                     class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300">
+                     class="max-h-full max-w-full object-contain">
             {% elif product.image_url %}
                 <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy"
-                     class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300">
+                     class="max-h-full max-w-full object-contain">
             {% else %}
                 <div class="w-full h-full bg-gray-50 flex flex-col items-center justify-center text-gray-300 rounded">
                     <i class="fa-solid fa-box-open text-3xl mb-1"></i>
@@ -57,16 +57,24 @@
             </div>
         </div>
 
-        <form method="post" action="{% url 'cart:add_to_cart' product.id %}" data-cart-add class="mt-3">
-            {% csrf_token %}
-            <button
-                type="submit"
-                {% if not product.stock %}disabled{% endif %}
-                class="w-full py-1.5 px-3 bg-white border border-brand text-brand hover:bg-brand hover:text-white rounded-[4px] text-[12px] font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-                <i class="fa-solid fa-cart-shopping text-[11px]"></i>
-                <span>{% if product.stock %}Add To Cart{% else %}Out of Stock{% endif %}</span>
-            </button>
-        </form>
+        <div data-product-cart="{{ product.id }}" class="mt-3">
+            <form method="post" action="{% url 'cart:add_to_cart' product.id %}" data-cart-add>
+                {% csrf_token %}
+                <input type="hidden" name="quantity" value="1">
+                <button
+                    type="submit"
+                    {% if not product.stock %}disabled{% endif %}
+                    class="w-full py-1.5 px-3 bg-white border border-brand text-brand hover:bg-brand hover:text-white rounded-[4px] text-[12px] font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                    <i class="fa-solid fa-cart-shopping text-[11px]"></i>
+                    <span>{% if product.stock %}Add To Cart{% else %}Out of Stock{% endif %}</span>
+                </button>
+            </form>
+            <div data-product-cart-quantity class="hidden h-9 w-full items-center justify-center overflow-hidden rounded border border-brand">
+                <button type="button" data-product-cart-decrease aria-label="Decrease {{ product.name }} quantity" class="h-full w-9 bg-brand text-white hover:bg-brandHover">−</button>
+                <span data-product-cart-quantity-value class="h-full w-11 bg-white text-center text-sm font-semibold leading-9 text-gray-800"></span>
+                <button type="button" data-product-cart-increase aria-label="Increase {{ product.name }} quantity" class="h-full w-9 bg-brand text-white hover:bg-brandHover disabled:opacity-50">+</button>
+            </div>
+        </div>
     </div>
 </article>

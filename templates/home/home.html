@@ -16,8 +16,8 @@
                     <div class="swiper-wrapper">
                         {% for slide in hero_slides %}
                         <div class="swiper-slide">
-                            <a href="{{ slide.url|default:'#' }}" class="block w-full h-full relative">
-                                <img src="{{ slide.image_url }}" alt="{{ slide.title|default:'Featured Offer' }}" class="w-full h-full object-cover">
+                            <a href="{{ slide.link|default:'#' }}" class="block w-full h-full relative">
+                                <img src="{{ slide.image.url }}" alt="{{ slide.title|default:'Featured Offer' }}" class="w-full h-full object-cover">
                             </a>
                         </div>
                         {% empty %}
@@ -29,8 +29,8 @@
                         </div>
                         {% endfor %}
                     </div>
-                    <div class="swiper-button-prev !w-8 !h-8 !rounded-full !bg-white/85 !text-brand after:!text-xs hover:!bg-white shadow"></div>
-                    <div class="swiper-button-next !w-8 !h-8 !rounded-full !bg-white/85 !text-brand after:!text-xs hover:!bg-white shadow"></div>
+                    <div class="swiper-button-prev !w-8 !h-8 !rounded-full !bg-white/85 !text-brand hover:!bg-white shadow"></div>
+                    <div class="swiper-button-next !w-8 !h-8 !rounded-full !bg-white/85 !text-brand hover:!bg-white shadow"></div>
                     <div class="swiper-pagination"></div>
                 </div>
             </div>
@@ -38,8 +38,8 @@
             <!-- Right Static Promo Banner (~35%) -->
             <div class="lg:col-span-4">
                 {% if hero_side_banner %}
-                <a href="{{ hero_side_banner.url|default:'#' }}" class="block w-full h-[200px] sm:h-[260px] lg:h-[330px] rounded-lg overflow-hidden shadow-xs border border-cardborder">
-                    <img src="{{ hero_side_banner.image_url }}" alt="{{ hero_side_banner.title|default:'Special Offer' }}" class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300">
+                <a href="{{ hero_side_banner.link|default:'#' }}" class="block w-full h-[200px] sm:h-[260px] lg:h-[330px] rounded-lg overflow-hidden shadow-xs border border-cardborder">
+                    <img src="{{ hero_side_banner.image.url }}" alt="{{ hero_side_banner.title|default:'Special Offer' }}" class="w-full h-full object-cover">
                 </a>
                 {% else %}
                 <div class="w-full h-[200px] lg:h-[330px] rounded-lg bg-navdark text-white flex flex-col items-center justify-center p-6 text-center">
@@ -69,9 +69,9 @@
                         <a href="{{ cat.get_absolute_url|default:cat.url|default:'#' }}" class="flex flex-col items-center group">
                             <div class="w-20 h-20 sm:w-24 sm:h-24 bg-white border border-cardborder rounded-md p-3 flex items-center justify-center shadow-2xs group-hover:border-brand group-hover:shadow transition">
                                 {% if cat.image %}
-                                    <img src="{{ cat.image.url }}" alt="{{ cat.name }}" class="max-w-full max-h-full object-contain group-hover:scale-105 transition-transform">
+                                    <img src="{{ cat.image.url }}" alt="{{ cat.name }}" class="max-w-full max-h-full object-contain">
                                 {% elif cat.image_url %}
-                                    <img src="{{ cat.image_url }}" alt="{{ cat.name }}" class="max-w-full max-h-full object-contain group-hover:scale-105 transition-transform">
+                                    <img src="{{ cat.image_url }}" alt="{{ cat.name }}" class="max-w-full max-h-full object-contain">
                                 {% else %}
                                     <i class="fa-solid {{ cat.icon|default:'fa-basket-shopping' }} text-2xl text-brand"></i>
                                 {% endif %}
@@ -98,69 +98,81 @@
 
 <!-- 3. Top Selling Products (2x2 Horizontal Cards) -->
 {% if top_selling_products %}
-<section class="py-6">
+<section class="py-8">
     <div class="max-w-[1240px] mx-auto px-4">
-        <h2 class="text-[18px] sm:text-[20px] font-semibold text-center text-[#222222] mb-5">
+        <h2 class="text-[22px] sm:text-[26px] font-semibold text-center text-[#222222] mb-6">
             Top Selling Products
         </h2>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             {% for product in top_selling_products|slice:":4" %}
-            <article class="bg-white border border-cardborder rounded-[5px] p-4 flex items-center gap-4 relative hover:shadow-md transition-shadow overflow-hidden">
+            <article class="bg-white border border-cardborder rounded-lg p-5 sm:p-6 min-h-[280px] flex items-center gap-5 sm:gap-7 relative hover:shadow-md transition-shadow overflow-hidden">
                 {% if product.tag %}
-                <span class="absolute top-0 right-0 bg-brand text-white text-[10px] font-bold px-2.5 py-1 rounded-bl-[5px] flex items-center gap-1">
+                <span class="absolute top-0 right-0 bg-brand text-white text-[11px] font-bold px-3 py-1.5 rounded-bl-lg flex items-center gap-1">
                     <i class="fa-regular fa-circle-check text-[9px]"></i> {{ product.tag }}
                 </span>
                 {% endif %}
 
                 <!-- Left Thumbnail + Discount Badge -->
-                <a href="{{ product.get_absolute_url|default:'#' }}" class="relative w-28 h-28 sm:w-36 sm:h-36 shrink-0 flex items-center justify-center">
+                <a href="{{ product.get_absolute_url|default:'#' }}" class="relative w-36 h-40 sm:w-48 sm:h-52 shrink-0 flex items-center justify-center overflow-hidden">
                     {% if product.discount_badge %}
-                    <span class="absolute top-0 right-0 z-10 w-11 h-11 rounded-full bg-[#D91B24] text-white flex flex-col items-center justify-center shadow leading-none">
-                        <span class="text-[11px] font-extrabold">{{ product.discount_badge }}</span>
-                        <span class="text-[6px] font-bold uppercase tracking-wider mt-0.5">DISCOUNT</span>
+                    <span class="absolute top-1 right-1 z-10 w-14 h-14 rounded-full bg-[#D91B24] text-white flex flex-col items-center justify-center shadow leading-none">
+                        <span class="text-[13px] font-extrabold">{{ product.discount_badge }}</span>
+                        <span class="text-[7px] font-bold uppercase tracking-wider mt-0.5">DISCOUNT</span>
                     </span>
                     {% endif %}
-                    <img src="{% if product.image %}{{ product.image.url }}{% else %}{{ product.image_url }}{% endif %}" alt="{{ product.name }}" class="max-w-full max-h-full object-contain">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="max-w-full max-h-full object-contain">
+                    {% else %}
+                    <i class="fa-solid fa-box-open text-5xl text-gray-300" aria-hidden="true"></i>
+                    {% endif %}
                 </a>
 
                 <!-- Right Info & Actions -->
                 <div class="flex-1 min-w-0 pt-2">
-                    <h3 class="text-[14px] sm:text-[15px] font-semibold text-[#222222] leading-snug line-clamp-2">
+                    <h3 class="text-[17px] sm:text-[19px] font-semibold text-[#222222] leading-snug line-clamp-2">
                         <a href="{{ product.get_absolute_url|default:'#' }}" class="hover:text-brand transition">{{ product.name }}</a>
                     </h3>
 
-                    <div class="mt-1.5 flex items-baseline gap-2">
-                        <span class="text-brand font-bold text-[15px]">
+                    <div class="mt-2 flex items-baseline gap-2.5">
+                        <span class="text-brand font-bold text-[18px]">
                             {{ site.currency|default:"৳" }}{{ product.price|floatformat:0 }}
                         </span>
                         {% if product.old_price %}
-                        <span class="text-gray-400 line-through text-[12px]">
+                        <span class="text-gray-400 line-through text-[14px]">
                             {{ site.currency|default:"৳" }}{{ product.old_price|floatformat:0 }}
                         </span>
                         {% endif %}
                     </div>
 
                     {% if product.save_amount %}
-                    <span class="inline-block mt-1.5 bg-[#DCFCE7] text-[#15803D] text-[10px] font-bold px-2 py-0.5 rounded-full">
+                    <span class="inline-block mt-2 bg-[#DCFCE7] text-[#15803D] text-[12px] font-bold px-2.5 py-1 rounded-full">
                         Save {{ site.currency|default:"৳" }}{{ product.save_amount }}
                     </span>
                     {% endif %}
 
-                    <div class="mt-3 flex flex-wrap items-center gap-2">
-                        <form method="post" action="{% url 'cart:add_to_cart' product.id %}" data-cart-add>
-                            {% csrf_token %}
-                            <button
-                                type="submit"
-                                {% if not product.stock %}disabled{% endif %}
-                                class="px-3 py-1.5 border border-brand text-brand hover:bg-brand hover:text-white rounded-[4px] text-[12px] font-semibold inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                                <i class="fa-solid fa-cart-shopping text-[11px]"></i>
-                                {% if product.stock %}Add To Cart{% else %}Out of Stock{% endif %}
-                            </button>
-                        </form>
-                        <a href="{{ product.get_absolute_url|default:'#' }}" class="px-3.5 py-1.5 bg-brand hover:bg-brandHover text-white rounded-[4px] text-[12px] font-semibold inline-flex items-center gap-1.5 transition">
-                            <i class="fa-solid fa-bag-shopping text-[11px]"></i> Buy now
+                    <div class="mt-4 flex flex-wrap items-center gap-2.5">
+                        <div data-top-selling-cart="{{ product.id }}">
+                            <form method="post" action="{% url 'cart:add_to_cart' product.id %}" data-cart-add class="flex">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantity" value="1">
+                                <button
+                                    type="submit"
+                                    {% if not product.stock %}disabled{% endif %}
+                                    class="px-3.5 py-2.5 border border-brand text-brand hover:bg-brand hover:text-white rounded-[4px] text-[13px] font-semibold inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    <i class="fa-solid fa-cart-shopping text-[12px]"></i>
+                                    {% if product.stock %}Add To Cart{% else %}Out of Stock{% endif %}
+                                </button>
+                            </form>
+                            <div data-top-selling-quantity class="hidden inline-flex h-9 items-center overflow-hidden rounded border border-brand">
+                                <button type="button" data-top-selling-decrease aria-label="Decrease {{ product.name }} quantity" class="h-full w-9 bg-brand text-white hover:bg-brandHover">−</button>
+                                <span data-top-selling-quantity-value class="h-full w-11 bg-white text-center text-sm font-semibold leading-9 text-gray-800"></span>
+                                <button type="button" data-top-selling-increase aria-label="Increase {{ product.name }} quantity" class="h-full w-9 bg-brand text-white hover:bg-brandHover disabled:opacity-50">+</button>
+                            </div>
+                        </div>
+                        <a href="{{ product.get_absolute_url|default:'#' }}" class="px-4 py-2.5 bg-brand hover:bg-brandHover text-white rounded-[4px] text-[13px] font-semibold inline-flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-bag-shopping text-[12px]"></i> Buy now
                         </a>
                     </div>
                 </div>
