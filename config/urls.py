@@ -25,6 +25,7 @@ urlpatterns = [
     path('',include('catalog.urls')),
     path('cart/', include('cart.urls')),
     path('',include('Products.urls')),
+    path("payments/", include("payments.urls")),
 ]
 
 if settings.DEBUG:

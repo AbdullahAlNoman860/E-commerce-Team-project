@@ -114,3 +114,34 @@ class OrderPaymentTests(TestCase):
         self.assertEqual(payment.transaction_id, "TEST123")
         self.assertEqual(payment.amount, Decimal("100.00"))
         self.assertEqual(payment.status, "unpaid")
+
+    @patch("payments.views.verify_payment")
+    def test_payment_success(self, mock_verify):
+
+        self.client.force_login(self.user)
+
+
+        payment = Payment.objects.create(
+            order = self.order,
+            method = "shurjopay",
+            transaction_id = "TEST_SUCCESS",
+            amount = self.order.total
+        )
+
+        mock_verify.return_value = {
+            "success": True,
+            "status" : "paid",
+            "transaction_id": "TEST_SUCCESS"
+        }
+
+        response = self.client.get(
+            "/payments/return/",
+            {"order_id": "TEST_SUCCESS"}
+        )
+
+        payment.refresh_from_db()
+        self.order.refresh_from_db()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertAlmostEqual(payment.status,"paid")
+        self.assertEqual(self.order.payment_status, "paid")

@@ -93,3 +93,61 @@ def start_order_payment(
         payment.save(update_fields=["transaction_id"])
 
     return result
+
+
+def update_payment_status(payment,result):
+
+    if not result["success"]:
+        return result
+
+    status = result.get("status")
+
+    with transaction.atomic():
+
+        order = Order.objects.select_for_update().get(
+            id=payment.order_id
+        )
+
+        payment = Payment.objects.select_for_update().get(
+            id=payment.id
+        )
+
+        if (
+            result.get("transaction_id") != payment.transaction_id
+            or payment.amount!= order.total
+        ):
+            return{
+                "success": False,
+                "status": "Payment information mismatch"
+            }
+
+        if payment.status == Order.PaymentStatus.PAID:
+            return {
+                "success": True,
+                "status": "paid"
+            }
+
+        if status == "paid":
+
+            payment.status = Order.PaymentStatus.PAID
+            order.payment_status = Order.PaymentStatus.PAID
+
+            payment.save(update_fields=["status"])
+            order.save(update_fields=["payment_status"])
+
+        elif status in ["failed","cancelled"]:
+
+            payment.status = Order.PaymentStatus.FAILED
+            payment.save(update_fields=["status"])
+
+            if (
+                order.payment_status != Order.PaymentStatus.PAID
+                and not Payment.objects.filder(
+                    order=order,
+                    status=Order.PaymentStatus.UNPAID
+                ).exists()
+            ):
+                order.payment_status = Order.PaymentStatus.FAILED
+                order.save(update_fields=["payment_status"])
+
+    return result
