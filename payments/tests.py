@@ -58,3 +58,59 @@ class PaymentVerificationTests(SimpleTestCase):
 
         self.assertFalse(result["success"])
         self.assertEqual(result["message"], "Amount mismatch")
+
+
+
+from decimal import Decimal
+from django.test import TestCase
+from django.contrib.auth import get_user_model
+
+from orders.models import Order, Payment
+from .order_service import start_order_payment
+
+
+class OrderPaymentTests(TestCase):
+
+    def setUp(self):
+
+        self.user = get_user_model().objects.create_user(
+            username="testcustomer",
+            password="testpass123"
+        )
+
+        self.order = Order.objects.create(
+            user=self.user,
+            order_number="ORDER1001",
+            full_name="Test Customer",
+            phone="01700000000",
+            address="Dhaka",
+            subtotal=Decimal("100.00"),
+            total=Decimal("100.00"),
+            payment_method="shurjopay"
+        )
+
+    @patch("payments.order_service.create_payment")
+    def test_start_payment(self, mock_payment):
+
+        mock_payment.return_value = {
+            "success": True,
+            "checkout_url": "https://example.com/payment",
+            "transaction_id": "TEST123"
+        }
+
+        result = start_order_payment(
+            order_id=self.order.id,
+            user=self.user,
+            city="Dhaka",
+            post_code="1200",
+            return_url="https://example.com/success",
+            cancel_url="https://example.com/cancel"
+        )
+
+        self.assertTrue(result["success"])
+
+        payment = Payment.objects.get(order=self.order)
+
+        self.assertEqual(payment.transaction_id, "TEST123")
+        self.assertEqual(payment.amount, Decimal("100.00"))
+        self.assertEqual(payment.status, "unpaid")
