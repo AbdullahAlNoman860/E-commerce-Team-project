@@ -1,3 +1,5 @@
+{% load static %}
+
 <!-- Top White Header -->
 <header class="bg-white border-b border-gray-100 sticky top-0 z-40">
     <div class="max-w-[1240px] mx-auto px-4 py-2.5 lg:py-3">
@@ -5,29 +7,11 @@
 
             <!-- Brand Logo -->
             <a href="{% url 'home' %}" class="flex items-center gap-2 shrink-0 group">
-                {% if site.logo %}
-                    <img src="{{ site.logo.url }}" alt="{{ site.name|default:'GORIBER BAZAR' }}" class="h-9 sm:h-10 w-auto object-contain">
-                {% elif site.logo_url %}
-                    <img src="{{ site.logo_url }}" alt="{{ site.name|default:'GORIBER BAZAR' }}" class="h-9 sm:h-10 w-auto object-contain">
-                {% else %}
-                    <span class="w-9 h-9 rounded-lg border-2 border-brand flex items-center justify-center text-brand bg-orange-50/40 shrink-0">
-                        <i class="fa-solid fa-seedling text-lg"></i>
-                    </span>
-                    <span class="flex flex-col leading-none">
-                        <span class="text-[15px] sm:text-[17px] font-extrabold tracking-tight text-brand uppercase">
-                            {{ site.name_top|default:site.name|default:"GORIBER" }}
-                        </span>
-                        {% if site.name_bottom or not site.name %}
-                        <span class="text-[13px] sm:text-[14px] font-bold tracking-wider text-brand uppercase mt-0.5">
-                            {{ site.name_bottom|default:"BAZAR" }}
-                        </span>
-                        {% endif %}
-                    </span>
-                {% endif %}
+                <img src="{% static 'images/goriber-bazar-logo.png' %}" alt="{{ site.name|default:'GORIBER BAZAR' }}" class="h-10 sm:h-12 w-auto object-contain">
             </a>
 
             <!-- Center Search Form -->
-            <form action="{% url 'search' %}" method="GET" class="order-3 md:order-2 w-full md:flex-1 md:max-w-[480px]">
+            <form action="{% url 'catalog:category_list' %}" method="GET" class="order-3 md:order-2 w-full md:flex-1 md:max-w-[480px]">
                 <div class="relative flex items-center">
                     <input
                         type="search"

@@ -1,4 +1,5 @@
 
+
 from django.urls import path
 
 from .views import ( login, signup, email_v, resend_otp, logout, profile, forgot_pass, resetpass, resetotp, resend_reset_otp, )
@@ -28,3 +29,4 @@ urlpatterns = [
     path('resend_reset_otp/', resend_reset_otp, name='resend_reset_otp'),
 
 ]
+

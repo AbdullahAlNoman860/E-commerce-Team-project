@@ -1,6 +1,6 @@
 {% if product.stock > 0 %}
 
-<form method="POST" action="/cart/add/{{ product.id }}/">
+<form method="POST" action="{% url 'cart:add_to_cart' product.id %}" data-cart-add>
     {% csrf_token %}
 
     <div class="flex items-center gap-3 mb-4">

@@ -1,3 +1,4 @@
+
 import secrets
 from datetime import timedelta
 
@@ -558,3 +559,4 @@ def resetpass(request):
         return redirect("login")
 
     return render(request, "accounts/reset_pass.html")
+

@@ -1,3 +1,5 @@
+{% load static %}
+
 <!-- 5-Column Footer -->
 <footer class="bg-white border-t border-gray-200 mt-auto">
     <div class="max-w-[1240px] mx-auto px-4 py-10 lg:py-12">
@@ -6,25 +8,7 @@
             <!-- Column 1: Brand Info, Contact, Socials & App Download -->
             <div class="sm:col-span-2 lg:col-span-4 pr-0 lg:pr-6">
                 <a href="{% url 'home' %}" class="inline-flex items-center gap-2">
-                    {% if site.logo %}
-                        <img src="{{ site.logo.url }}" alt="{{ site.name|default:'GORIBER BAZAR' }}" class="h-9 w-auto object-contain">
-                    {% elif site.logo_url %}
-                        <img src="{{ site.logo_url }}" alt="{{ site.name|default:'GORIBER BAZAR' }}" class="h-9 w-auto object-contain">
-                    {% else %}
-                        <span class="w-9 h-9 rounded-lg border-2 border-brand flex items-center justify-center text-brand bg-orange-50/40 shrink-0">
-                            <i class="fa-solid fa-seedling text-lg"></i>
-                        </span>
-                        <span class="flex flex-col leading-none">
-                            <span class="text-[16px] font-extrabold tracking-tight text-brand uppercase">
-                                {{ site.name_top|default:site.name|default:"GORIBER" }}
-                            </span>
-                            {% if site.name_bottom or not site.name %}
-                            <span class="text-[13px] font-bold tracking-wider text-brand uppercase mt-0.5">
-                                {{ site.name_bottom|default:"BAZAR" }}
-                            </span>
-                            {% endif %}
-                        </span>
-                    {% endif %}
+                    <img src="{% static 'images/goriber-bazar-logo.png' %}" alt="{{ site.name|default:'GORIBER BAZAR' }}" class="h-10 w-auto object-contain">
                 </a>
 
                 <p class="mt-3.5 text-[13px] text-gray-500 leading-relaxed max-w-xs">
@@ -120,13 +104,13 @@
                         {% for cat in footer_categories|slice:":7" %}
                             <li><a href="{{ cat.get_absolute_url|default:cat.url|default:'#' }}" class="hover:text-brand transition">{{ cat.name }}</a></li>
                         {% empty %}
-                            <li><a href="{% url 'category_list' %}" class="hover:text-brand transition">Oil &amp; Ghee</a></li>
-                            <li><a href="{% url 'category_list' %}" class="hover:text-brand transition">Honey</a></li>
-                            <li><a href="{% url 'category_list' %}" class="hover:text-brand transition">Dates</a></li>
-                            <li><a href="{% url 'category_list' %}" class="hover:text-brand transition">Spices</a></li>
-                            <li><a href="{% url 'category_list' %}" class="hover:text-brand transition">Nuts &amp; Seeds</a></li>
-                            <li><a href="{% url 'category_list' %}" class="hover:text-brand transition">Beverage</a></li>
-                            <li><a href="{% url 'category_list' %}" class="hover:text-brand transition">Functional Foods</a></li>
+                            <li><a href="{% url 'catalog:category_list' %}" class="hover:text-brand transition">Oil &amp; Ghee</a></li>
+                            <li><a href="{% url 'catalog:category_list' %}" class="hover:text-brand transition">Honey</a></li>
+                            <li><a href="{% url 'catalog:category_list' %}" class="hover:text-brand transition">Dates</a></li>
+                            <li><a href="{% url 'catalog:category_list' %}" class="hover:text-brand transition">Spices</a></li>
+                            <li><a href="{% url 'catalog:category_list' %}" class="hover:text-brand transition">Nuts &amp; Seeds</a></li>
+                            <li><a href="{% url 'catalog:category_list' %}" class="hover:text-brand transition">Beverage</a></li>
+                            <li><a href="{% url 'catalog:category_list' %}" class="hover:text-brand transition">Functional Foods</a></li>
                         {% endfor %}
                     </ul>
                 </div>

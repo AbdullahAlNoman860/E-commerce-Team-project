@@ -1,7 +1,10 @@
 <!-- Dark Category Navigation Bar (Desktop) -->
-<nav class="bg-navdark text-white hidden lg:block relative z-30 shadow-sm" aria-label="Main category navigation">
+<nav class="category-nav bg-navdark text-white hidden lg:block relative z-30 shadow-sm" aria-label="Main category navigation">
     <div class="max-w-[1240px] mx-auto px-4">
         <ul class="flex items-center flex-wrap gap-x-5 xl:gap-x-6 text-[13px] font-medium">
+            <li class="py-3">
+                <a href="{% url 'catalog:category_list' %}" class="text-white/95 hover:text-brand transition-colors whitespace-nowrap">All Products</a>
+            </li>
             {% for cat in nav_categories %}
                 <li class="relative group py-3">
                     <a
@@ -32,7 +35,7 @@
                     {% endif %}
                 </li>
             {% empty %}
-                <li class="py-3"><a href="{% url 'category_list' %}" class="hover:text-brand transition">All Products</a></li>
+                <li class="py-3"><a href="{% url 'catalog:category_list' %}" class="hover:text-brand transition">All Products</a></li>
             {% endfor %}
         </ul>
     </div>
@@ -53,6 +56,9 @@
     </div>
 
     <div class="flex-1 overflow-y-auto divide-y divide-gray-100">
+        <a href="{% url 'catalog:category_list' %}" class="block px-4 py-3 text-[14px] font-semibold text-gray-800 hover:text-brand">
+            All Products
+        </a>
         {% for cat in nav_categories %}
         <div class="mobile-cat-item">
             {% if cat.children %}
