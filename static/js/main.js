@@ -405,11 +405,18 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('form[data-cart-add]').forEach((form) => {
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
-            const button = form.querySelector('button[type="submit"]');
+            const button = event.submitter || form.querySelector('button[type="submit"]');
+            const buyNow = button && button.dataset.buyNow === 'true';
             if (button) button.disabled = true;
-            const success = await sendCartAction(form.action, new FormData(form));
+            const data = new FormData(form);
+            if (buyNow) data.set('buy_now', '1');
+            const success = await sendCartAction(form.action, data);
             if (button) button.disabled = false;
-            if (success) openCartDrawer();
+            if (success && buyNow) {
+                window.location.assign(button.dataset.buyNowUrl);
+            } else if (success) {
+                openCartDrawer();
+            }
         });
     });
 
@@ -622,10 +629,12 @@ document.addEventListener('DOMContentLoaded', function () {
     if (nextImgBtn) nextImgBtn.addEventListener('click', () => selectThumb(activeThumbIdx + 1));
 
     const detailQty = document.getElementById('detail-qty');
+    const buyNowQty = document.getElementById('buy-now-quantity');
     document.querySelectorAll('[data-qty-minus]').forEach((btn) => {
         btn.addEventListener('click', () => {
             if (!detailQty) return;
             detailQty.value = String(Math.max(1, parseInt(detailQty.value || '1', 10) - 1));
+            if (buyNowQty) buyNowQty.value = detailQty.value;
         });
     });
     document.querySelectorAll('[data-qty-plus]').forEach((btn) => {
@@ -633,6 +642,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!detailQty) return;
             const stockLimit = parseInt(detailQty.max || '0', 10);
             detailQty.value = String(Math.min(stockLimit, parseInt(detailQty.value || '1', 10) + 1));
+            if (buyNowQty) buyNowQty.value = detailQty.value;
         });
     });
     if (detailQty) {
@@ -644,6 +654,7 @@ document.addEventListener('DOMContentLoaded', function () {
             } else if (Number.isFinite(stockLimit) && stockLimit > 0 && quantity > stockLimit) {
                 detailQty.value = String(stockLimit);
             }
+            if (buyNowQty) buyNowQty.value = detailQty.value;
         });
     }
 
