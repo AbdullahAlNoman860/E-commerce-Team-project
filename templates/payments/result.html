@@ -1,0 +1,54 @@
+{% extends "base/base.html" %}
+
+{% block content %}
+
+<div class="max-w-lg mx-auto my-16 p-8 bg-white rounded-2xl border shadow-sm text-center">
+
+    {% if result.success and result.status == "paid" %}
+
+        <h1 class="text-3xl font-bold text-green-600">
+            Payment Successful!
+        </h1>
+
+        <p class="mt-4">Thank you for your purchase.</p>
+
+        <p class="mt-4">Order: {{ order.order_number }}</p>
+        <p>Amount: ৳{{ payment.amount }}</p>
+        <p>Transaction ID: {{ payment.transaction_id }}</p>
+
+    {% elif result.success and result.status == "cancelled" %}
+
+        <h1 class="text-3xl font-bold text-red-600">
+            Payment Cancelled
+        </h1>
+
+    {% elif result.success and result.status == "failed" %}
+
+        <h1 class="text-3xl font-bold text-red-600">
+            Payment Failed
+        </h1>
+
+    {% elif result.success and result.status == "pending" %}
+
+        <h1 class="text-3xl font-bold text-yellow-600">
+            Payment Pending
+        </h1>
+
+    {% else %}
+
+        <h1 class="text-3xl font-bold text-yellow-600">
+            Payment Could Not Be Verified
+        </h1>
+
+        <p>{{ result.message }}</p>
+
+    {% endif %}
+
+    <a href="{% url 'home' %}"
+       class="inline-block mt-6 bg-green-600 text-white px-6 py-3 rounded-lg">
+        Continue Shopping
+    </a>
+
+</div>
+
+{% endblock %}
