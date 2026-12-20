@@ -20,7 +20,8 @@ from django.contrib import admin
 from django.urls import include, path
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('admin/', include('dashboard.urls')),
+    path('django-admin/', admin.site.urls),
     path('', include('home.urls')),
     path('',include('catalog.urls')),
     path('cart/', include('cart.urls')),
