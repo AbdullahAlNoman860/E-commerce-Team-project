@@ -42,7 +42,7 @@ def _checkout_context(
     full_name = request.user.get_full_name().strip() or request.user.get_username()
     city = profile.city if profile else ""
     initial_data = {
-        "full_name": full_name,
+        "full_name": "",
         "phone": profile.phone if profile else "",
         "address": profile.address if profile else "",
         "city": city,
@@ -243,10 +243,11 @@ def checkout(request):
         "phone": request.POST.get("phone", "").strip(),
         "address": request.POST.get("address", "").strip(),
         "city": request.POST.get("city", "").strip(),
+        "post_code": request.POST.get("post_code", "").strip(),
         "payment_method": request.POST.get("payment_method", "").strip().lower(),
     }
     if not all(
-        form_data[field] for field in ("full_name", "phone", "address", "city")
+        form_data[field] for field in ("full_name", "phone", "address", "city","post_code")
     ):
         messages.error(request, "Please complete all shipping details.")
         return _render_checkout(
@@ -268,6 +269,36 @@ def checkout(request):
             quick_product=quick_product,
             quick_quantity=quick_quantity,
         )
+    
+    phone = form_data["phone"]
+
+    if not phone.isascii() or not phone.isdigit() or len(phone) not in [10, 11]:
+
+        messages.error(request, "Enter a valid 10 or 11 digit phone number.")
+
+        return _render_checkout(
+            request,
+            cart_items,
+            form_data,
+            quick_product=quick_product,
+            quick_quantity=quick_quantity
+        )
+
+    post_code = form_data["post_code"]
+
+    if not post_code.isascii() or not post_code.isdigit() or len(post_code) != 4:
+
+        messages.error(request, "Enter a valid 4 digit postcode.")
+
+        return _render_checkout(
+            request,
+            cart_items,
+            form_data,
+            quick_product=quick_product,
+            quick_quantity=quick_quantity
+        )
+
+    
     if form_data["payment_method"] not in PAYMENT_METHODS:
         messages.error(request, "Choose a valid payment method.")
         return _render_checkout(
@@ -373,9 +404,15 @@ def checkout(request):
             CartItem.objects.filter(cart__user=request.user).delete()
             request.session.pop("shopping_cart", None)
 
-    if order.payment_method == "cod":
-        return redirect("order_success", order_number=order.order_number)
-    return redirect("payment_start", order_number=order.order_number)
+        if order.payment_method == "cod":
+            return redirect("order_success", order_number=order.order_number)
+
+        request.session[f"payment_address_{order.id}"] = {
+            "city": form_data["city"],
+            "post_code": form_data["post_code"]
+        }
+
+        return redirect("payment_start", order_number=order.order_number)
 
 
 @login_required

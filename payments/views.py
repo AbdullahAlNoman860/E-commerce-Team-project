@@ -17,8 +17,13 @@ from .services import verify_payment
 @require_POST
 def start_payment(request, order_id):
 
-    city = request.POST.get("city", "").strip()
-    post_code = request.POST.get("post_code", "").strip()
+    address_data = request.session.get(
+        f"payment_address_{order_id}", {}
+    )
+
+    city = address_data.get("city", "")
+    post_code = address_data.get("post_code", "")
+
 
     return_url = request.build_absolute_uri(
         reverse("payments:payment_return")
@@ -81,4 +86,8 @@ def payment_return(request):
 
     result = update_payment_status(payment, result)
 
-    return JsonResponse(result)
+    return render(request, "payments/result.html", {
+    "result": result,
+    "payment": payment,
+    "order": payment.order
+})

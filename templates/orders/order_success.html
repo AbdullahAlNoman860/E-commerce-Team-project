@@ -48,34 +48,24 @@
                     Order number: <strong class="text-gray-900">{{ order.order_number }}</strong>
                 </p>
             </header>
+{% if payment_pending %}
+    <div class="mx-6 mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 sm:mx-10">
 
-            {% if payment_pending %}
-                <div class="mx-6 mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 sm:mx-10">
-                    <form method="POST"
-      action="{% url 'payments:start_payment' order.id %}">
+        <form method="POST"
+              action="{% url 'payments:start_payment' order.id %}"
+              class="flex justify-center">
 
-    {% csrf_token %}
+            {% csrf_token %}
 
-    <input type="text"
-           name="city"
-           placeholder="City"
-           class="border rounded p-2"
-           required>
+            <button type="submit"
+                    class="bg-brand text-white px-6 py-3 rounded-lg">
+                Pay ৳{{ order.total }}
+            </button>
 
-    <input type="text"
-           name="post_code"
-           placeholder="Postcode"
-           class="border rounded p-2"
-           required>
+        </form>
 
-    <button type="submit"
-            class="bg-green-600 text-white px-6 py-3 rounded-lg">
-        Pay ৳{{ order.total }}
-    </button>
-
-</form>
-                </div>
-            {% endif %}
+    </div>
+{% endif %}
 
             <div class="grid gap-8 px-6 py-7 sm:px-10 lg:grid-cols-[1fr_320px]">
                 <div>
