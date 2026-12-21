@@ -1,0 +1,115 @@
+{% extends "base/base.html" %}
+
+{% block title %}Track Your Order | {{ site.name|default:"GORIBER BAZAR" }}{% endblock %}
+
+{% block content %}
+<section class="border-b border-gray-100 bg-white">
+    <div class="mx-auto flex max-w-[1240px] flex-col gap-6 px-4 py-9 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:py-10">
+        <div>
+            <p class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-brand">
+                <span class="h-1.5 w-1.5 rounded-full bg-brand"></span>
+                Live order tracking
+            </p>
+            <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">Track Your Order</h1>
+            <p class="mt-2 text-sm text-gray-500">Check the latest updates on your shipment progress.</p>
+        </div>
+
+        <form method="get" action="{% url 'track_order' %}" class="flex w-full max-w-md gap-2">
+            <label for="order-number" class="sr-only">Order number</label>
+            <input id="order-number"
+                   name="order_number"
+                   value="{{ submitted_order_number }}"
+                   placeholder="Enter order ID or order number..."
+                   autocomplete="off"
+                   required
+                   class="min-w-0 flex-1 rounded-lg border border-gray-200 bg-[#F9FAFB] px-4 py-3 text-sm text-gray-800 placeholder-gray-400 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/20">
+            <button type="submit" class="rounded-lg bg-brand px-5 py-3 text-sm font-bold text-white transition hover:bg-brandHover">
+                Search
+            </button>
+        </form>
+    </div>
+</section>
+
+<section class="min-h-[500px] bg-[#F7F9FC] px-4 py-12 sm:px-6 sm:py-16">
+    <div class="mx-auto max-w-4xl">
+        {% if order %}
+            <article class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_12px_35px_rgba(15,23,42,0.07)]">
+                <header class="flex flex-col gap-3 border-b border-gray-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Order number</p>
+                        <h2 class="mt-1 text-lg font-bold text-gray-900 sm:text-xl">#{{ order.order_number }}</h2>
+                    </div>
+                    <span class="w-fit rounded-full px-3.5 py-1.5 text-xs font-bold
+                        {% if order.status == 'cancelled' %}bg-red-50 text-red-700
+                        {% elif order.status == 'delivered' %}bg-emerald-50 text-emerald-700
+                        {% else %}bg-orange-50 text-orange-700{% endif %}">
+                        {{ order.get_status_display }}
+                    </span>
+                </header>
+
+                <div class="p-5 sm:p-8">
+                    <h3 class="mb-6 text-base font-bold text-gray-900">Shipment progress</h3>
+                    <div class="relative">
+                        <div class="absolute left-[10%] right-[10%] top-4 hidden h-1 rounded-full bg-gray-200 sm:block">
+                            <div class="h-full rounded-full bg-brand transition-all" style="width: {{ tracking_progress }}%;"></div>
+                        </div>
+                        <ol class="relative grid grid-cols-1 gap-4 sm:grid-cols-5 sm:gap-2">
+                            {% for status, label in tracking_statuses %}
+                                <li class="flex items-center gap-3 sm:flex-col sm:gap-2 sm:text-center"
+                                    {% if order.status == status %}aria-current="step"{% endif %}>
+                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold
+                                        {% if forloop.counter0 < current_step_index %}bg-emerald-500 text-white
+                                        {% elif forloop.counter0 == current_step_index %}bg-brand text-white ring-4 ring-orange-100
+                                        {% else %}border border-gray-200 bg-white text-gray-400{% endif %}">
+                                        {% if forloop.counter0 < current_step_index %}✓{% else %}{{ forloop.counter }}{% endif %}
+                                    </span>
+                                    <span class="text-sm font-semibold
+                                        {% if forloop.counter0 == current_step_index %}text-gray-900
+                                        {% elif forloop.counter0 < current_step_index %}text-emerald-700
+                                        {% else %}text-gray-400{% endif %}">
+                                        {{ label }}
+                                    </span>
+                                </li>
+                            {% endfor %}
+                        </ol>
+                    </div>
+
+                    {% if order.status == 'cancelled' %}
+                        <p class="mt-6 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+                            This order was cancelled and will not be shipped.
+                        </p>
+                    {% else %}
+                        <p class="mt-6 text-sm text-gray-500">
+                            Current status:
+                            <strong class="text-gray-900">{{ order.get_status_display }}</strong>
+                        </p>
+                    {% endif %}
+                </div>
+            </article>
+        {% else %}
+            <div class="mx-auto max-w-[470px] rounded-2xl bg-white px-7 py-12 text-center shadow-[0_12px_35px_rgba(15,23,42,0.07)] sm:px-12 sm:py-16">
+                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-orange-50 text-brand">
+                    <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m3.3 7.7 8.7 4.5 8.7-4.5M12 12.2V21"/>
+                    </svg>
+                </div>
+                {% if searched %}
+                    <h2 class="mt-5 text-lg font-extrabold text-gray-900">Order Not Found</h2>
+                    <p class="mx-auto mt-2 max-w-sm text-sm leading-6 text-gray-500">
+                        We couldn't find an order with that number. Please double-check and try again.
+                    </p>
+                {% else %}
+                    <h2 class="mt-5 text-lg font-extrabold text-gray-900">Track your shipment</h2>
+                    <p class="mx-auto mt-2 max-w-sm text-sm leading-6 text-gray-500">
+                        Enter your order number above to see the latest delivery status.
+                    </p>
+                {% endif %}
+                <a href="{% url 'home' %}" class="mt-6 inline-flex rounded-lg bg-brand px-6 py-3 text-sm font-bold text-white transition hover:bg-brandHover">
+                    Back to Shopping
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

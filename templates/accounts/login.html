@@ -1,0 +1,131 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Sign In — {{ site.name|default:"GORIBER BAZAR" }}{% endblock %}
+
+{% block body_class %}bg-pagebg{% endblock %}
+
+{% block content %}
+<section class="py-10 sm:py-14 px-4">
+
+    <main class="py-10 sm:py-16 px-4">
+        <div class="max-w-[460px] mx-auto bg-white border border-cardborder rounded-2xl shadow-sm p-6 sm:p-10">
+            <div class="flex flex-col items-center text-center mb-7">
+                <div class="w-12 h-12 rounded-xl bg-brand/10 text-brand flex items-center justify-center mb-3">
+                    <i class="fa-solid fa-user-lock text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-[#222222] tracking-tight">Welcome Back</h1>
+                <p class="text-[13px] text-gray-500 mt-1">Sign in to your {{ site.name|default:"GORIBER BAZAR" }} account</p>
+            </div>
+
+            {% if messages %}
+                <div class="mb-5 space-y-2" role="alert" aria-live="polite">
+                    {% for message in messages %}
+                        <div class="px-4 py-3 rounded-lg text-[13px] border {% if 'error' in message.tags %}bg-red-50 border-red-200 text-red-700{% else %}bg-green-50 border-green-200 text-green-700{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if form.non_field_errors %}
+                <div class="mb-5 px-4 py-3 rounded-lg text-[13px] bg-red-50 border border-red-200 text-red-700">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <form method="POST" action="{% url 'login' %}" class="bg-[#F9FAFB] border border-gray-200/80 rounded-xl p-5 sm:p-6 space-y-4">
+                {% csrf_token %}
+
+                <div>
+                    <label for="login-username" class="block text-[12px] font-medium text-gray-700 mb-1.5">Email or Username</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand text-xs pointer-events-none">
+                            <i class="fa-regular fa-envelope"></i>
+                        </span>
+                        <input
+                            type="text"
+                            id="login-username"
+                            name="username"
+                            placeholder="you@example.com"
+                            autocomplete="username"
+                            required
+                            class="w-full pl-10 pr-3.5 py-2.5 text-[13px] bg-white border border-cardborder rounded-lg focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 transition"
+                        >
+                    </div>
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-[12px] font-medium text-gray-700 mb-1.5">Password</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand text-xs pointer-events-none">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
+                        <input
+                            type="password"
+                            id="login-password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                            class="w-full pl-10 pr-10 py-2.5 text-[13px] bg-white border border-cardborder rounded-lg focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 transition"
+                        >
+                        <button
+                            type="button"
+                            data-target="login-password"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                            class="toggle-password absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 p-1 cursor-pointer"
+                        >
+                            <i class="fa-regular fa-eye text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-[12px] pt-0.5">
+                    <label class="inline-flex items-center gap-1.5 text-gray-600 cursor-pointer select-none">
+                        <input type="checkbox" name="remember_me" class="rounded border-gray-300 accent-brand">
+                        <span>Remember me</span>
+                    </label>
+                    <a href="{% url 'forgot_password' %}" class="text-brand font-medium hover:underline">Forgotten password?</a>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 bg-brand hover:bg-brandHover text-white font-semibold text-[13px] rounded-lg shadow-2xs transition cursor-pointer">
+                    Login
+                </button>
+            </form>
+
+            <div class="mt-7 pt-5 border-t border-gray-100 text-center">
+                <p class="text-[13px] text-gray-600">
+                    Don't have an account?
+                    <a href="{% url 'register' %}" class="text-brand font-semibold hover:underline">Create an account</a>
+                </p>
+            </div>
+        </div>
+    </main>
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".toggle-password").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const input = document.getElementById(button.dataset.target);
+            if (!input) return;
+
+            const showPassword = input.type === "password";
+            input.type = showPassword ? "text" : "password";
+
+            button.setAttribute("aria-pressed", String(showPassword));
+            button.setAttribute("aria-label", showPassword ? "Hide password" : "Show password");
+
+            const icon = button.querySelector("i");
+            if (icon) {
+                icon.classList.toggle("fa-eye", !showPassword);
+                icon.classList.toggle("fa-eye-slash", showPassword);
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

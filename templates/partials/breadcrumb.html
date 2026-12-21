@@ -1,0 +1,19 @@
+<nav aria-label="Breadcrumb" class="text-[12px] text-gray-500">
+    <ol class="flex flex-wrap items-center gap-1.5">
+        <li>
+            <a href="{% url 'home' %}" class="hover:text-brand transition">Home</a>
+        </li>
+        {% for item in items %}
+            <li class="text-gray-400" aria-hidden="true">
+                <i class="fa-solid fa-chevron-right text-[9px]"></i>
+            </li>
+            <li>
+                {% if item.url and not forloop.last %}
+                    <a href="{{ item.url }}" class="hover:text-brand transition">{{ item.label }}</a>
+                {% else %}
+                    <span class="text-gray-700 font-medium">{{ item.label }}</span>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ol>
+</nav>

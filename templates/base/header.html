@@ -1,0 +1,87 @@
+{% load static %}
+
+<!-- Top White Header -->
+<header class="bg-white border-b border-gray-100 sticky top-0 z-40">
+    <div class="max-w-[1240px] mx-auto px-4 py-2.5 lg:py-3">
+        <div class="flex flex-wrap items-center justify-between gap-3 lg:gap-6">
+
+            <!-- Brand Logo -->
+            <a href="{% url 'home' %}" class="flex items-center gap-2 shrink-0 group">
+                <img src="{% static 'images/goriber-bazar-logo.png' %}" alt="{{ site.name|default:'GORIBER BAZAR' }}" class="h-10 sm:h-12 w-auto object-contain">
+            </a>
+
+            <!-- Center Search Form -->
+            <form action="{% url 'catalog:category_list' %}" method="GET" class="order-3 md:order-2 w-full md:flex-1 md:max-w-[480px]">
+                <div class="relative flex items-center">
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ request.GET.q|default:'' }}"
+                        placeholder="{{ site.search_placeholder|default:'Search in...' }}"
+                        aria-label="Search products"
+                        class="w-full h-10 pl-4 pr-11 text-[13px] text-gray-700 bg-[#F3F4F6] border border-transparent rounded-md focus:bg-white focus:border-brand/50 focus:outline-none transition"
+                    >
+                    <button
+                        type="submit"
+                        aria-label="Submit search"
+                        class="absolute right-0 top-0 h-10 w-10 flex items-center justify-center text-gray-600 hover:text-brand transition"
+                    >
+                        <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Right Action Icons (Track Order, Sign In, Wishlist, Cart, More) -->
+            <div class="order-2 md:order-3 flex items-center gap-3.5 sm:gap-5 shrink-0">
+                <a href="{% url 'track_order' %}" class="hidden sm:flex flex-col items-center justify-center text-[#333333] hover:text-brand transition">
+                    <i class="fa-solid fa-location-dot text-[17px] mb-1"></i>
+                    <span class="text-[11px] font-medium leading-none">Track Order</span>
+                </a>
+
+                {% if user.is_authenticated %}
+                <a href="{% url 'profile' %}" class="flex flex-col items-center justify-center text-[#333333] hover:text-brand transition">
+                    <i class="fa-regular fa-user text-[17px] mb-1"></i>
+                    <span class="text-[11px] font-medium leading-none hidden sm:inline">{{ user.first_name|default:"Account" }}</span>
+                </a>
+                {% else %}
+                <a href="{% url 'login' %}" class="flex flex-col items-center justify-center text-[#333333] hover:text-brand transition">
+                    <i class="fa-regular fa-user text-[17px] mb-1"></i>
+                    <span class="text-[11px] font-medium leading-none hidden sm:inline">Sign In</span>
+                </a>
+                {% endif %}
+
+                <a href="{% url 'wishlist' %}" class="hidden sm:flex flex-col items-center justify-center text-[#333333] hover:text-brand transition relative">
+                    <i class="fa-regular fa-heart text-[17px] mb-1"></i>
+                    <span class="text-[11px] font-medium leading-none">Wishlist</span>
+                </a>
+
+                <button
+                    type="button"
+                    data-open-cart
+                    class="flex flex-col items-center justify-center text-[#333333] hover:text-brand transition relative focus:outline-none"
+                    aria-label="Open shopping cart"
+                >
+                    <span class="relative inline-flex">
+                        <i class="fa-solid fa-cart-shopping text-[17px] mb-1"></i>
+                        <span
+                            data-cart-count
+                            class="absolute -top-2 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-brand text-white text-[10px] font-bold flex items-center justify-center leading-none"
+                        >{{ cart_count|default:0 }}</span>
+                    </span>
+                    <span class="text-[11px] font-medium leading-none hidden sm:inline">Cart</span>
+                </button>
+
+                <button
+                    type="button"
+                    id="mobile-menu-open"
+                    class="flex flex-col items-center justify-center text-[#333333] hover:text-brand transition focus:outline-none"
+                    aria-label="Open navigation menu"
+                >
+                    <i class="fa-solid fa-bars text-[18px] mb-1"></i>
+                    <span class="text-[11px] font-medium leading-none hidden sm:inline">More</span>
+                </button>
+            </div>
+
+        </div>
+    </div>
+</header>

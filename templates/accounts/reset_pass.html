@@ -1,0 +1,167 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Reset Password | {{ site.name|default:"GORIBER BAZAR" }}{% endblock %}
+{% block body_class %}bg-[#f7f7f5]{% endblock %}
+
+{% block content %}
+<section class="min-h-[75vh] flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 shadow-sm">
+
+        <!-- Header -->
+        <div class="text-center mb-6">
+            <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-50 text-orange-600 ring-1 ring-orange-100">
+                <i class="fa-solid fa-lock text-xl"></i>
+            </div>
+            <h1 class="text-2xl font-semibold tracking-tight text-gray-900">
+                Reset password
+            </h1>
+            <p class="mt-1.5 text-sm text-gray-500">
+                Create a new password for your account.
+            </p>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+            <div class="mb-5 space-y-2" role="alert" aria-live="polite">
+                {% for message in messages %}
+                    <div class="rounded-lg border px-4 py-3 text-sm
+                        {% if 'error' in message.tags %}
+                            border-red-200 bg-red-50 text-red-700
+                        {% elif 'success' in message.tags %}
+                            border-green-200 bg-green-50 text-green-700
+                        {% else %}
+                            border-amber-200 bg-amber-50 text-amber-800
+                        {% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Form -->
+        <form id="reset-pass-form" method="POST" action="{% url 'reset_password' %}" class="space-y-5">
+            {% csrf_token %}
+
+            <!-- New Password -->
+            <div>
+                <label for="new_password" class="mb-2 block text-sm font-medium text-gray-700">
+                    New password
+                </label>
+                <div class="relative">
+                    <input type="password"
+                           name="new_password"
+                           id="new_password"
+                           placeholder="Enter new password"
+                           autocomplete="new-password"
+                           minlength="8"
+                           required
+                           class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-3 pr-12 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 hover:border-gray-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+                    <button type="button"
+                            data-target="new_password"
+                            aria-label="Show new password"
+                            aria-pressed="false"
+                            class="toggle-password absolute inset-y-0 right-3 flex items-center text-gray-400 transition hover:text-gray-700 cursor-pointer">
+                        <i class="fa-regular fa-eye"></i>
+                    </button>
+                </div>
+                <p class="mt-1.5 text-xs text-gray-400">Must be at least 8 characters.</p>
+            </div>
+
+            <!-- Confirm Password -->
+            <div>
+                <label for="confirm_password" class="mb-2 block text-sm font-medium text-gray-700">
+                    Confirm new password
+                </label>
+                <div class="relative">
+                    <input type="password"
+                           name="confirm_password"
+                           id="confirm_password"
+                           placeholder="Confirm your new password"
+                           autocomplete="new-password"
+                           minlength="8"
+                           required
+                           class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-3 pr-12 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 hover:border-gray-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-100">
+                    <button type="button"
+                            data-target="confirm_password"
+                            aria-label="Show confirm password"
+                            aria-pressed="false"
+                            class="toggle-password absolute inset-y-0 right-3 flex items-center text-gray-400 transition hover:text-gray-700 cursor-pointer">
+                        <i class="fa-regular fa-eye"></i>
+                    </button>
+                </div>
+                <p id="reset-mismatch-msg" class="mt-1.5 hidden text-xs text-red-600">
+                    Passwords do not match.
+                </p>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit"
+                    class="w-full rounded-lg bg-orange-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 cursor-pointer">
+                Reset password
+            </button>
+        </form>
+
+        <!-- Login Link -->
+        <div class="mt-6 border-t border-gray-100 pt-5 text-center">
+            <a href="{% url 'login' %}"
+               class="inline-flex items-center gap-2 text-sm font-medium text-gray-600 transition hover:text-orange-600">
+                <i class="fa-solid fa-arrow-left text-xs"></i>
+                Back to login
+            </a>
+        </div>
+
+    </div>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Show and hide passwords
+    document.querySelectorAll(".toggle-password").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const input = document.getElementById(button.dataset.target);
+            if (!input) return;
+
+            const showPassword = input.type === "password";
+            input.type = showPassword ? "text" : "password";
+
+            button.setAttribute("aria-pressed", String(showPassword));
+            button.setAttribute("aria-label", showPassword ? "Hide password" : "Show password");
+
+            const icon = button.querySelector("i");
+            if (icon) {
+                icon.classList.toggle("fa-eye", !showPassword);
+                icon.classList.toggle("fa-eye-slash", showPassword);
+            }
+        });
+    });
+
+    // Live password mismatch indicator
+    const form = document.getElementById("reset-pass-form");
+    const pass1 = document.getElementById("new_password");
+    const pass2 = document.getElementById("confirm_password");
+    const mismatchMsg = document.getElementById("reset-mismatch-msg");
+
+    function checkMismatch() {
+        if (!pass1 || !pass2 || !mismatchMsg) return false;
+        const mismatch = pass2.value.length > 0 && pass1.value !== pass2.value;
+        mismatchMsg.classList.toggle("hidden", !mismatch);
+        return mismatch;
+    }
+
+    if (pass1 && pass2) {
+        pass1.addEventListener("input", checkMismatch);
+        pass2.addEventListener("input", checkMismatch);
+    }
+
+    if (form) {
+        form.addEventListener("submit", function (e) {
+            if (checkMismatch()) {
+                e.preventDefault();
+                pass2.focus();
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

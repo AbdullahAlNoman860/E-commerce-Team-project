@@ -1,0 +1,137 @@
+{% extends "base/base.html" %}
+
+{% block title %}Order {{ order.order_number }} | {{ site.name|default:"GORIBER BAZAR" }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-[#FAFAFA] px-4 py-8 sm:py-12">
+    <main class="mx-auto max-w-5xl">
+        <nav class="mb-5 flex items-center gap-2 text-xs text-gray-500">
+            <a href="{% url 'home' %}" class="hover:text-brand">Home</a>
+            <span>&gt;</span>
+            <a href="{% url 'my_orders' %}" class="hover:text-brand">My orders</a>
+            <span>&gt;</span>
+            <span class="font-medium text-gray-800">{{ order.order_number }}</span>
+        </nav>
+
+        <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+            <header class="flex flex-col gap-3 border-b border-gray-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+                <div>
+                    <h1 class="text-xl font-bold text-gray-900 sm:text-2xl">Order #{{ order.order_number }}</h1>
+                    <p class="mt-1 text-sm text-gray-500">Order details and delivery tracking</p>
+                </div>
+                <span class="w-fit rounded-full px-3 py-1 text-xs font-semibold
+                    {% if order.status == 'cancelled' %}bg-red-50 text-red-700
+                    {% elif order.status == 'delivered' %}bg-green-50 text-green-700
+                    {% else %}bg-orange-50 text-orange-700{% endif %}">
+                    {{ order.get_status_display }}
+                </span>
+            </header>
+
+            <div class="grid gap-7 p-5 sm:p-7 lg:grid-cols-[1fr_300px]">
+                <div class="space-y-7">
+                    <section aria-labelledby="tracking-title">
+                        <h2 id="tracking-title" class="mb-3 text-base font-bold text-gray-900">Order tracking</h2>
+                        {% if order.status == 'cancelled' %}
+                            <p class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
+                                This order was cancelled.
+                            </p>
+                        {% else %}
+                            <ol class="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                                {% for status, label in tracking_statuses %}
+                                    <li class="rounded-lg border px-2 py-3 text-center text-xs font-semibold
+                                        {% if order.status == status %}border-orange-400 bg-[#2d2d2d] text-white ring-2 ring-orange-200{% else %}border-gray-200 bg-gray-50 text-gray-600{% endif %}"
+                                        {% if order.status == status %}aria-current="step"{% endif %}>
+                                        {{ label }}
+                                    </li>
+                                {% endfor %}
+                            </ol>
+                        {% endif %}
+                    </section>
+
+                    <section aria-labelledby="items-title">
+                        <div class="mb-3 flex items-center justify-between">
+                            <h2 id="items-title" class="text-base font-bold text-gray-900">Items</h2>
+                            <span class="text-xs text-gray-500">{{ order.items.count }} item(s)</span>
+                        </div>
+                        <div class="divide-y divide-gray-100 border-y border-gray-100">
+                            {% for item in order.items.all %}
+                                <div class="flex items-center justify-between gap-4 py-4">
+                                    <div class="flex min-w-0 items-center gap-3">
+                                        <div class="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-gray-50">
+                                            {% if item.product.image %}
+                                                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="h-full w-full object-cover">
+                                            {% else %}
+                                                <span class="flex h-full items-center justify-center text-[10px] text-gray-400">No image</span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="truncate text-sm font-semibold text-gray-900">{{ item.product.name }}</p>
+                                            <p class="mt-1 text-xs text-gray-500">{{ item.quantity }} × ৳{{ item.price|floatformat:2 }}</p>
+                                        </div>
+                                    </div>
+                                    <p class="shrink-0 text-sm font-semibold text-gray-900">৳{{ item.price|floatformat:2 }} each</p>
+                                </div>
+                            {% empty %}
+                                <p class="py-5 text-sm text-gray-500">No items found for this order.</p>
+                            {% endfor %}
+                        </div>
+                    </section>
+
+                    <section aria-labelledby="shipping-title">
+                        <h2 id="shipping-title" class="mb-3 text-base font-bold text-gray-900">Shipping address</h2>
+                        <div class="rounded-xl border border-gray-100 bg-gray-50 p-4 text-sm leading-6 text-gray-700">
+                            <p class="font-semibold text-gray-900">{{ order.full_name }}</p>
+                            <p>{{ order.phone }}</p>
+                            <p class="whitespace-pre-line">{{ order.address }}</p>
+                        </div>
+                    </section>
+                </div>
+
+                <aside class="h-fit rounded-xl border border-gray-200 p-5">
+                    <h2 class="mb-4 text-base font-bold text-gray-900">Payment summary</h2>
+                    <div class="space-y-3 text-sm">
+                        <p class="flex justify-between gap-3">
+                            <span class="text-gray-500">Subtotal</span>
+                            <span class="font-medium text-gray-900">৳{{ order.subtotal|floatformat:2 }}</span>
+                        </p>
+                        <p class="flex justify-between gap-3">
+                            <span class="text-gray-500">Delivery</span>
+                            <span class="font-medium text-gray-900">৳{{ order.delivery_charge|floatformat:2 }}</span>
+                        </p>
+                        <p class="flex justify-between gap-3 border-t border-gray-100 pt-3">
+                            <span class="font-bold text-gray-900">Total</span>
+                            <span class="font-bold text-brand">৳{{ order.total|floatformat:2 }}</span>
+                        </p>
+                        <p class="flex justify-between gap-3">
+                            <span class="text-gray-500">Payment method</span>
+                            <span class="font-medium text-gray-900">{% if order.payment_method == "cod" %}Cash on Delivery{% else %}{{ order.payment_method|title }}{% endif %}</span>
+                        </p>
+                        <p class="flex justify-between gap-3">
+                            <span class="text-gray-500">Payment status</span>
+                            <span class="font-medium text-gray-900">{{ order.get_payment_status_display }}</span>
+                        </p>
+                    </div>
+
+                    {% if order.status == 'pending' or order.status == 'confirmed' %}
+                        <form method="post" action="{% url 'cancel_order' order.order_number %}" class="mt-5 border-t border-gray-100 pt-4">
+                            {% csrf_token %}
+                            <button type="submit" class="w-full rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-100">
+                                Cancel order
+                            </button>
+                        </form>
+                    {% endif %}
+                </aside>
+            </div>
+
+            <footer class="border-t border-gray-100 px-5 py-5 sm:px-7">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <a href="{% url 'my_orders' %}" class="text-sm font-semibold text-brand hover:underline">← Back to my orders</a>
+                    <a href="{% url 'track_order_by_id' order.order_number %}" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brandHover">
+                        Track shipment
+                    </a>
+                </div>
+            </footer>
+        </section>
+    </main>
+</div>
+{% endblock %}

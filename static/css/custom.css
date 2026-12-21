@@ -1,0 +1,160 @@
+/* Minimal rules that Tailwind CDN utilities cannot express cleanly */
+
+@media (min-width: 1280px) {
+    html {
+        zoom: 1.15;
+    }
+
+    body [class~="max-w-[1240px]"] {
+        max-width: 1360px;
+    }
+}
+
+#detail-image-frame {
+    cursor: zoom-in;
+}
+
+#detail-main-image {
+    transform: scale(1);
+    transform-origin: center center;
+    transition: transform 0.25s ease, opacity 0.2s ease;
+    will-change: transform;
+}
+
+#detail-image-frame:hover #detail-main-image {
+    transform: scale(1.35);
+}
+
+body nav.category-nav {
+    position: sticky;
+    top: 73px;
+    z-index: 35;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, backdrop-filter 0.25s ease;
+}
+
+body nav.category-nav.is-scrolled {
+    background: rgba(255, 255, 255, 0.78);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(150%);
+    border-top: 1px solid rgba(255, 255, 255, 0.72);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+body nav.category-nav.is-scrolled::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08) 55%, transparent);
+    pointer-events: none;
+}
+
+body nav.category-nav.is-scrolled > div {
+    position: relative;
+    z-index: 1;
+}
+
+body nav.category-nav.is-scrolled > div > ul > li > a:not(.text-brand) {
+    color: #1f2937;
+}
+
+main img:not(#detail-main-image) {
+    transition: transform 0.25s ease;
+}
+
+main img:not(#detail-main-image):hover {
+    transform: scale(1.1);
+}
+
+.hero-swiper .swiper-button-prev::after,
+.hero-swiper .swiper-button-next::after {
+    font-size: 12px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .hero-swiper .swiper-button-prev,
+    .hero-swiper .swiper-button-next {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .hero-swiper:hover .swiper-button-prev,
+    .hero-swiper:hover .swiper-button-next {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+}
+
+.cart-recommendation-list {
+    scrollbar-width: none;
+}
+
+.cart-recommendation-list::-webkit-scrollbar {
+    display: none;
+}
+
+/* Swiper pagination active bullet matches brand orange */
+.swiper-pagination-bullet {
+    width: 7px;
+    height: 7px;
+    background: #D1D5DB;
+    opacity: 1;
+    transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.swiper-pagination-bullet-active {
+    background: #F58220;
+    width: 18px;
+    border-radius: 9999px;
+}
+
+/* Dual range price slider thumb styling */
+.dual-range-input {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 20px;
+    background: transparent;
+    pointer-events: none;
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+}
+
+.dual-range-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    background: #F58220;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.dual-range-input::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    background: #F58220;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+/* Hide number input spinners on quantity stepper */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+}

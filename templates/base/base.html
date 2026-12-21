@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ site.name|default:"GORIBER BAZAR" }} — {{ site.tagline_short|default:"Safe & Reliable Food" }}{% endblock %}</title>
+
+    {% block meta %}
+    <meta name="description" content="{{ site.meta_description|default:site.tagline|default:'An e-commerce platform dedicated to providing safe and reliable food to every home.' }}">
+    {% endblock %}
+
+    <link rel="icon" href="{% static 'images/goriber-bazar-mark.png' %}" type="image/png">
+
+    <!-- Google Fonts: Open Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons (CDN) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Swiper CSS (CDN) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+    <!-- Tailwind CSS (CDN) + Centralized Theme Config -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                container: {
+                    center: true,
+                    padding: {
+                        DEFAULT: '1rem',
+                        lg: '1rem',
+                    },
+                    screens: {
+                        sm: '640px',
+                        md: '768px',
+                        lg: '1024px',
+                        xl: '1240px',
+                    },
+                },
+                extend: {
+                    colors: {
+                        brand: '{{ site.primary_color|default:"#F58220" }}',
+                        brandHover: '{{ site.primary_hover_color|default:"#E07010" }}',
+                        navdark: '#0B1F1E',
+                        pagebg: '#F7F7F9',
+                        homebg: '#FFF8F3',
+                        whatsapp: '#25D366',
+                        callblue: '#2F4DA1',
+                        savegreen: '#2DBE7E',
+                        cardborder: '#E8E8E8',
+                    },
+                    fontFamily: {
+                        sans: ['"Open Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="font-sans text-[#222222] antialiased min-h-screen flex flex-col {% block body_class %}bg-pagebg{% endblock %}">
+
+    <!-- Top White Header -->
+    {% include 'base/header.html' %}
+
+    <!-- Dark Category Navigation Bar + Mobile Drawer -->
+    {% include 'base/navbar.html' %}
+
+    <!-- Main Page Content -->
+    {% if messages %}
+    <div class="max-w-6xl mx-auto w-full px-4 pt-4 space-y-2" role="status">
+        {% for message in messages %}
+        <p class="rounded border px-4 py-3 {% if message.tags == 'error' %}border-red-200 bg-red-50 text-red-700{% else %}border-green-200 bg-green-50 text-green-700{% endif %}">{{ message }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <main class="flex-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- 5-Column Footer + Payment Bar -->
+    {% include 'base/footer.html' %}
+
+    <!-- Right-Edge Floating Cart Widget & Slide-Over Cart Drawer -->
+    {% include 'base/floating_cart.html' %}
+
+    <!-- Bottom-Right Scroll-to-Top & Chat Floating Buttons -->
+    {% include 'base/floating_buttons.html' %}
+
+    <!-- Swiper JS (CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+    <!-- Global Site Config for JS -->
+    <script>
+        window.SITE_CONFIG = {
+            currency: "{{ site.currency|default:'৳' }}",
+            whatsappUrl: "{{ site.whatsapp|default:'https://wa.me/8809642922922' }}",
+            phone: "{{ site.phone|default:'+8809642922922' }}"
+        };
+    </script>
+
+    <!-- Kit Core JS -->
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

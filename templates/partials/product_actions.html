@@ -1,0 +1,51 @@
+{% if product.stock > 0 %}
+
+<form method="POST" action="{% url 'cart:add_to_cart' product.id %}" data-cart-add>
+    {% csrf_token %}
+
+    <div class="flex items-center gap-3 mb-4">
+        <label for="quantity" class="font-semibold">
+            Quantity:
+        </label>
+
+        <input type="number"
+               id="quantity"
+               name="quantity"
+               value="1"
+               min="1"
+               max="{{ product.stock }}"
+               oninput="if (this.value > Number(this.max)) this.value = this.max"
+               required
+               class="border rounded px-3 py-2 w-20">
+    </div>
+
+    <div class="flex gap-3">
+        <button type="submit"
+                class="bg-blue-600 text-white px-6 py-2 rounded">
+            Add to Cart
+        </button>
+
+        <button type="submit"
+                name="buy_now"
+                value="1"
+                class="bg-green-600 text-white px-6 py-2 rounded">
+            Buy Now
+        </button>
+    </div>
+</form>
+
+{% else %}
+
+<div class="flex gap-3">
+    <button type="button" disabled
+            class="bg-gray-400 text-white px-6 py-2 rounded cursor-not-allowed">
+        Add to Cart
+    </button>
+
+    <button type="button" disabled
+            class="bg-gray-400 text-white px-6 py-2 rounded cursor-not-allowed">
+        Buy Now
+    </button>
+</div>
+
+{% endif %}
